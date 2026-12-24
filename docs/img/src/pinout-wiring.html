@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>XIAO pinout and wiring, including Stage 4</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="canvas" style="width:1600px;height:1180px;">
+
+  <div style="position:absolute;left:64px;top:40px;width:1100px;">
+    <div class="eyebrow">Wiring · steps 4 and 5 + Stage 4</div>
+    <h1>Connect by label, not by position</h1>
+    <div class="sub">The XIAO&#8217;s back is shown. The OLED&#8217;s four pins vary by module &#8212; match the printed names, not the order in any table.</div>
+  </div>
+
+  <!-- board -->
+  <div class="card" style="position:absolute;left:40px;top:205px;width:720px;height:945px;">
+    <svg class="schematic" viewBox="0 0 720 945" width="720" height="945">
+      <text x="28" y="48" font-size="16" font-weight="700" fill="#0f172a">Back view &#183; pin labels</text>
+      <text x="28" y="71" font-size="12" fill="#64748b">Colored ring: connected in Stage 1&#8211;3. Teal/amber/orange: added in Stage 4.</text>
+
+      <rect x="230" y="110" width="260" height="460" rx="24" fill="#1e293b"/>
+      <rect x="330" y="96" width="60" height="16" rx="5" fill="#94a3b8"/>
+      <text x="360" y="89" text-anchor="middle" font-size="10" fill="#64748b">USB-C</text>
+
+      <!-- left labels -->
+      <g font-size="15" font-weight="700" text-anchor="end">
+        <text x="205" y="160" fill="#b45309">5V</text>
+        <text x="205" y="200" fill="#059669">GND</text>
+        <text x="205" y="240" fill="#dc2626">3V3</text>
+        <text x="205" y="300" fill="#94a3b8">D10</text>
+        <text x="205" y="340" fill="#94a3b8">D9</text>
+        <text x="205" y="380" fill="#94a3b8">D8</text>
+        <text x="205" y="420" fill="#94a3b8">D7</text>
+      </g>
+      <text x="195" y="138" text-anchor="end" font-size="10.5" fill="#b45309">USB detect divider</text>
+
+      <!-- right labels -->
+      <g font-size="15" font-weight="700">
+        <text x="515" y="160" fill="#ca8a04">D0</text>
+        <text x="515" y="200" fill="#0f766e">D1</text>
+        <text x="515" y="240" fill="#94a3b8">D2</text>
+        <text x="515" y="280" fill="#b45309">D3</text>
+        <text x="515" y="320" fill="#2563eb">D4</text>
+        <text x="515" y="360" fill="#7c3aed">D5</text>
+        <text x="515" y="400" fill="#c2410c">D6</text>
+      </g>
+      <g font-size="10.5" fill="#64748b">
+        <text x="545" y="204" fill="#0f766e">battery sense</text>
+        <text x="545" y="284" fill="#b45309">USB detect</text>
+        <text x="545" y="404" fill="#c2410c">camera gate (optional)</text>
+      </g>
+
+      <!-- pads -->
+      <g>
+        <circle cx="250" cy="155" r="9" fill="#334155" stroke="#f59e0b" stroke-width="3"/>
+        <circle cx="250" cy="195" r="9" fill="#334155" stroke="#10b981" stroke-width="3"/>
+        <circle cx="250" cy="235" r="9" fill="#334155" stroke="#ef4444" stroke-width="3"/>
+        <circle cx="250" cy="295" r="9" fill="#334155" stroke="#64748b" stroke-width="2"/>
+        <circle cx="250" cy="335" r="9" fill="#334155" stroke="#64748b" stroke-width="2"/>
+        <circle cx="250" cy="375" r="9" fill="#334155" stroke="#64748b" stroke-width="2"/>
+        <circle cx="250" cy="415" r="9" fill="#334155" stroke="#64748b" stroke-width="2"/>
+        <circle cx="470" cy="155" r="9" fill="#334155" stroke="#eab308" stroke-width="3"/>
+        <circle cx="470" cy="195" r="9" fill="#334155" stroke="#14b8a6" stroke-width="3"/>
+        <circle cx="470" cy="235" r="9" fill="#334155" stroke="#64748b" stroke-width="2"/>
+        <circle cx="470" cy="275" r="9" fill="#334155" stroke="#f59e0b" stroke-width="3"/>
+        <circle cx="470" cy="315" r="9" fill="#334155" stroke="#3b82f6" stroke-width="3"/>
+        <circle cx="470" cy="355" r="9" fill="#334155" stroke="#a855f7" stroke-width="3"/>
+        <circle cx="470" cy="395" r="9" fill="#334155" stroke="#f97316" stroke-width="3"/>
+      </g>
+
+      <!-- B2B -->
+      <rect x="300" y="270" width="100" height="70" rx="6" fill="#d4a017" stroke="#a16207"/>
+      <text x="350" y="310" text-anchor="middle" font-size="12" font-weight="700" fill="#3b2f0a">B2B</text>
+      <text x="350" y="548" text-anchor="middle" font-size="11" fill="#94a3b8">USB-C at the top &#183; camera on the other side</text>
+
+      <!-- battery pad inset -->
+      <rect x="60" y="620" width="600" height="150" rx="14" fill="#f8fafc" stroke="#e2e8f0"/>
+      <text x="85" y="655" font-size="15.5" font-weight="700" fill="#0f172a">Battery pads (back)</text>
+      <rect x="105" y="682" width="38" height="24" rx="4" fill="#fbbf24" stroke="#b45309"/>
+      <rect x="168" y="682" width="38" height="24" rx="4" fill="#fbbf24" stroke="#b45309"/>
+      <text x="124" y="728" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">BAT&#8722;</text>
+      <text x="187" y="728" text-anchor="middle" font-size="11" font-weight="700" fill="#b91c1c">BAT+</text>
+      <text x="245" y="690" font-size="12.5" fill="#334155">BAT&#8722; is the pad nearest USB-C.</text>
+      <text x="245" y="711" font-size="12.5" fill="#334155">No reverse-polarity protection &#8212; measure before connecting.</text>
+      <text x="245" y="732" font-size="12" fill="#64748b">JST-PH 2.0 pigtail or 28 AWG leads.</text>
+
+      <!-- stage 4 summary -->
+      <rect x="60" y="800" width="600" height="78" rx="12" fill="#fffbeb" stroke="#fcd34d"/>
+      <text x="85" y="828" font-size="13" font-weight="700" fill="#78350f">Stage 4 adds the battery, RTC, and three pins:</text>
+      <text x="85" y="850" font-size="11.5" fill="#92400e">BAT pads &#183; D1 battery sense &#183; D3 USB detect &#183; D6 camera gate (optional) &#183; RTC on D4/D5.</text>
+
+      <text x="60" y="915" font-size="11.5" fill="#64748b">D8/D9/D10 and GPIO21 belong to the camera/SD &#8212; do not reuse them. D2/GPIO3 is a strapping pin.</text>
+    </svg>
+  </div>
+
+  <!-- five-wire table -->
+  <div class="card figcard" style="position:absolute;left:800px;top:205px;width:760px;height:315px;">
+    <h2>Five wires for the OLED and button</h2>
+    <div class="lead">This is the Stage 1&#8211;3 harness, unchanged.</div>
+
+    <div class="pinrow"><span class="dot" style="background:#10b981"></span><span class="from">OLED GND</span><span class="arrow">&#8594;</span><span class="to"><b>GND</b> <em>shared with the button</em></span></div>
+    <div class="pinrow"><span class="dot" style="background:#dc2626"></span><span class="from">OLED VCC</span><span class="arrow">&#8594;</span><span class="to"><b>3V3</b> <em>never the 5 V pin</em></span></div>
+    <div class="pinrow"><span class="dot" style="background:#2563eb"></span><span class="from">OLED SDA</span><span class="arrow">&#8594;</span><span class="to"><b>D4</b> <em>GPIO5</em></span></div>
+    <div class="pinrow"><span class="dot" style="background:#7c3aed"></span><span class="from">OLED SCL</span><span class="arrow">&#8594;</span><span class="to"><b>D5</b> <em>GPIO6</em></span></div>
+    <div class="pinrow"><span class="dot" style="background:#eab308"></span><span class="from">Button leg 1</span><span class="arrow">&#8594;</span><span class="to"><b>D0</b> <em>GPIO1, internal pull-up</em></span></div>
+    <div class="pinrow"><span class="dot" style="background:#10b981"></span><span class="from">Button leg 2</span><span class="arrow">&#8594;</span><span class="to"><b>GND</b> <em>other side of the switch</em></span></div>
+  </div>
+
+  <!-- stage 4 table -->
+  <div class="card figcard" style="position:absolute;left:800px;top:545px;width:760px;height:470px;">
+    <h2>Stage 4 adds the battery and clock</h2>
+    <div class="lead">One I2C bus, two dividers, and an optional camera gate.</div>
+
+    <div class="pinrow"><span class="dot" style="background:#dc2626"></span><span class="from">Battery</span><span class="arrow">&#8594;</span><span class="to"><b>BAT+ / BAT&#8722;</b> <em>protected 3.7 V LiPo, 500&#8211;1000 mAh</em></span></div>
+    <div class="pinrow"><span class="dot" style="background:#334155"></span><span class="from">Charger</span><span class="arrow">&#8594;</span><span class="to"><b>USB-C</b> <em>onboard SGM40567, 4.2 V / ~110 mA</em></span></div>
+    <div class="pinrow"><span class="dot" style="background:#dc2626"></span><span class="from">RTC VDD</span><span class="arrow">&#8594;</span><span class="to"><b>3V3</b> <em>100 nF to GND</em></span></div>
+    <div class="pinrow"><span class="dot" style="background:#10b981"></span><span class="from">RTC GND</span><span class="arrow">&#8594;</span><span class="to"><b>GND</b></span></div>
+    <div class="pinrow"><span class="dot" style="background:#2563eb"></span><span class="from">RTC SDA</span><span class="arrow">&#8594;</span><span class="to"><b>D4</b> <em>shared with the OLED; 0x68 / 0x52</em></span></div>
+    <div class="pinrow"><span class="dot" style="background:#7c3aed"></span><span class="from">RTC SCL</span><span class="arrow">&#8594;</span><span class="to"><b>D5</b> <em>shared with the OLED</em></span></div>
+    <div class="pinrow"><span class="dot" style="background:#64748b"></span><span class="from">RTC VBAT</span><span class="arrow">&#8594;</span><span class="to"><b>GND</b> <em>no coin cell in v1</em></span></div>
+    <div class="pinrow"><span class="dot" style="background:#14b8a6"></span><span class="from">Battery sense</span><span class="arrow">&#8594;</span><span class="to"><b>D1</b> <em>BAT+ &#8594; 100k &#8594; D1 &#8594; 100k &#8594; GND</em></span></div>
+    <div class="pinrow"><span class="dot" style="background:#f59e0b"></span><span class="from">USB detect</span><span class="arrow">&#8594;</span><span class="to"><b>5V &#8594; D3</b> <em>100k / 100k divider; not D2</em></span></div>
+    <div class="pinrow"><span class="dot" style="background:#f97316"></span><span class="from">Camera gate</span><span class="arrow">&#8594;</span><span class="to"><b>D6</b> <em>optional AO3401 if sleep is ~20 mA</em></span></div>
+  </div>
+
+  <!-- warnings -->
+  <div class="card figcard" style="position:absolute;left:800px;top:1035px;width:760px;height:115px;">
+    <div class="smallnote" style="font-size:12.5px;">
+      <b>Read the OLED&#8217;s silkscreen.</b> Common orders are GND VCC SCL SDA, VCC GND SCL SDA, and GND VCC SDA SCL. Connect SDA to D4 and SCL to D5, wherever they sit.<br>
+      <span style="color:#b91c1c;"><b>Never put VCC on 5V.</b></span> Measure 3.3 V between 3V3 and GND before connecting the display.
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

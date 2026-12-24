@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Inside the camera</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .render-wrap {
+      position: absolute;
+      left: 110px;
+      top: 104px;
+      width: 1440px;
+      height: 936px;
+      -webkit-mask-image:
+        linear-gradient(to bottom, transparent 0px, #000 135px, #000 100%),
+        linear-gradient(to right, transparent 0px, #000 260px, #000 1180px, transparent 1440px);
+      -webkit-mask-composite: source-in;
+      mask-image:
+        linear-gradient(to bottom, transparent 0px, #000 135px, #000 100%),
+        linear-gradient(to right, transparent 0px, #000 260px, #000 1180px, transparent 1440px);
+      mask-composite: intersect;
+    }
+
+    .render-wrap img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+    }
+
+    .leader-halo {
+      fill: none;
+      stroke: #ffffff;
+      stroke-width: 7;
+      stroke-opacity: 0.78;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .leader {
+      fill: none;
+      stroke: #b87333;
+      stroke-width: 3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .dot {
+      fill: #b87333;
+      stroke: #ffffff;
+      stroke-width: 2.5;
+    }
+
+    .badge-bg {
+      fill: #b87333;
+    }
+
+    .badge-num {
+      font-family: "Plex", sans-serif;
+      font-size: 27px;
+      font-weight: 600;
+      fill: #ffffff;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+
+    .label {
+      font-family: "PlexMono", monospace;
+      font-size: 28px;
+      fill: #262c2b;
+    }
+
+    .sublabel {
+      font-family: "PlexMono", monospace;
+      font-size: 22px;
+      fill: #6b6b6b;
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas" style="width:1600px;height:1040px;">
+    <div class="render-wrap">
+      <img src="../renders/open-rtc-clean.png" alt="Quest Camera open enclosure with lid removed">
+    </div>
+
+    <svg class="overlay" width="1600" height="1040" viewBox="0 0 1600 1040" xmlns="http://www.w3.org/2000/svg">
+      <!-- Header (matches state-diagram / file-tree / power-chart) -->
+      <text x="90" y="72" class="eyebrow">INSIDE THE CAMERA</text>
+      <line x1="90" y1="94" x2="455" y2="94" stroke="#b87333" stroke-width="3"/>
+      <text x="1510" y="74" text-anchor="end" class="mono" font-size="28" fill="#6b6b6b">five modules · lid removed</text>
+
+      <!-- 1: XIAO ESP32-S3 Sense (lower-right dark green stack behind lens) -->
+      <g>
+        <path class="leader-halo" d="M 943 766 L 1018 905 L 1128 905"/>
+        <path class="leader" d="M 943 766 L 1018 905 L 1128 905"/>
+        <circle class="dot" cx="943" cy="766" r="7"/>
+        <circle class="badge-bg" cx="1150" cy="905" r="22"/>
+        <text class="badge-num" x="1150" y="905">1</text>
+        <text class="label" x="1186" y="914" text-anchor="start">XIAO ESP32-S3 Sense</text>
+      </g>
+
+      <!-- 2: 1100 mAh LiPo (left battery bay behind RTC cradle) -->
+      <g>
+        <path class="leader-halo" d="M 672 610 L 582 520 L 367 520"/>
+        <path class="leader" d="M 672 610 L 582 520 L 367 520"/>
+        <circle class="dot" cx="672" cy="610" r="7"/>
+        <circle class="badge-bg" cx="345" cy="520" r="22"/>
+        <text class="badge-num" x="345" y="520">2</text>
+        <text class="label" x="309" y="529" text-anchor="end">1100 mAh LiPo</text>
+      </g>
+
+      <!-- 3: PCF8523 RTC (lower-left board mounted on cradle) -->
+      <g>
+        <path class="leader-halo" d="M 682 793 L 367 793"/>
+        <path class="leader" d="M 682 793 L 367 793"/>
+        <circle class="dot" cx="682" cy="793" r="7"/>
+        <circle class="badge-bg" cx="345" cy="793" r="22"/>
+        <text class="badge-num" x="345" y="793">3</text>
+        <text class="label" x="309" y="802" text-anchor="end">PCF8523 RTC</text>
+      </g>
+
+      <!-- 4: 0.96 in OLED (upper-right recessed PCB facing rear window) -->
+      <g>
+        <path class="leader-halo" d="M 871 451 L 1032 290 L 1183 290"/>
+        <path class="leader" d="M 871 451 L 1032 290 L 1183 290"/>
+        <circle class="dot" cx="871" cy="451" r="7"/>
+        <circle class="badge-bg" cx="1205" cy="290" r="22"/>
+        <text class="badge-num" x="1205" y="290">4</text>
+        <text class="label" x="1241" y="299" text-anchor="start">0.96 in OLED</text>
+        <text class="sublabel" x="1241" y="332" text-anchor="start">(rear window)</text>
+      </g>
+
+      <!-- 5: microSD card (edge visible through +X wall slot above lens) -->
+      <g>
+        <path class="leader-halo" d="M 1106 655 L 1166 595 L 1183 595"/>
+        <path class="leader" d="M 1106 655 L 1166 595 L 1183 595"/>
+        <circle class="dot" cx="1106" cy="655" r="7"/>
+        <circle class="badge-bg" cx="1205" cy="595" r="22"/>
+        <text class="badge-num" x="1205" y="595">5</text>
+        <text class="label" x="1241" y="604" text-anchor="start">microSD card</text>
+        <text class="sublabel" x="1241" y="637" text-anchor="start">(side slot)</text>
+      </g>
+    </svg>
+  </div>
+</body>
+</html>

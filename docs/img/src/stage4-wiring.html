@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stage 4 power and RTC wiring</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="canvas" style="width:1600px;height:1180px;">
+
+  <div style="position:absolute;left:64px;top:40px;width:1000px;">
+    <div class="eyebrow">Stage 4 · power + timekeeping</div>
+    <h1>Battery, clock, and sense wiring</h1>
+    <div class="sub">One protected LiPo on the BAT pads, a PCF8523 on the OLED bus, two dividers, and an optional camera gate. No switch, no coin cell.</div>
+  </div>
+
+  <div class="card" style="position:absolute;left:40px;top:205px;width:1010px;height:945px;">
+
+    <svg class="schematic" viewBox="0 0 1010 945" width="1010" height="945" style="position:absolute;left:0;top:0;">
+
+      <!-- board -->
+      <rect x="55" y="90" width="280" height="520" rx="20" fill="#1e293b"/>
+      <rect x="200" y="76" width="70" height="18" rx="5" fill="#94a3b8"/>
+      <text x="235" y="68" text-anchor="middle" font-size="10.5" fill="#64748b">USB-C</text>
+      <text x="195" y="120" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">XIAO ESP32-S3 Sense</text>
+
+      <text x="75" y="505" font-size="12.5" fill="#cbd5e1">USB-C &#8594; SGM40567</text>
+      <text x="75" y="524" font-size="12.5" fill="#cbd5e1">4.2 V &#183; ~110 mA</text>
+      <text x="75" y="542" font-size="11" fill="#94a3b8">onboard charger</text>
+
+      <!-- pin labels + stubs -->
+      <g font-size="12.5" font-weight="700">
+        <text x="325" y="170" text-anchor="end" fill="#fca5a5">3V3</text>
+        <text x="325" y="206" text-anchor="end" fill="#cbd5e1">GND</text>
+        <text x="325" y="258" text-anchor="end" fill="#93c5fd">D4</text>
+        <text x="325" y="294" text-anchor="end" fill="#d8b4fe">D5</text>
+        <text x="325" y="356" text-anchor="end" fill="#5eead4">D1</text>
+        <text x="325" y="412" text-anchor="end" fill="#fcd34d">D3</text>
+        <text x="325" y="468" text-anchor="end" fill="#fdba74">D6</text>
+      </g>
+      <g stroke-width="3" stroke-linecap="round">
+        <line x1="335" y1="166" x2="375" y2="166" stroke="#ef4444"/>
+        <line x1="335" y1="202" x2="375" y2="202" stroke="#64748b"/>
+        <line x1="335" y1="254" x2="375" y2="254" stroke="#3b82f6"/>
+        <line x1="335" y1="290" x2="375" y2="290" stroke="#a855f7"/>
+        <line x1="335" y1="352" x2="375" y2="352" stroke="#14b8a6"/>
+        <line x1="335" y1="408" x2="375" y2="408" stroke="#f59e0b"/>
+        <line x1="335" y1="464" x2="375" y2="464" stroke="#f97316"/>
+      </g>
+      <g fill="#ffffff">
+        <circle cx="375" cy="166" r="3.4"/>
+        <circle cx="375" cy="202" r="3.4"/>
+        <circle cx="375" cy="254" r="3.4"/>
+        <circle cx="375" cy="290" r="3.4"/>
+        <circle cx="375" cy="352" r="3.4"/>
+        <circle cx="375" cy="408" r="3.4"/>
+        <circle cx="375" cy="464" r="3.4"/>
+      </g>
+
+      <!-- BAT pads -->
+      <rect x="130" y="604" width="20" height="10" rx="3" fill="#fbbf24"/>
+      <rect x="195" y="604" width="20" height="10" rx="3" fill="#fbbf24"/>
+      <text x="140" y="600" text-anchor="middle" font-size="10.5" fill="#e2e8f0">BAT&#8722;</text>
+      <text x="205" y="600" text-anchor="middle" font-size="10.5" fill="#e2e8f0">BAT+</text>
+      <line x1="140" y1="614" x2="140" y2="690" stroke="#dc2626" stroke-width="3"/>
+      <line x1="205" y1="614" x2="205" y2="690" stroke="#111827" stroke-width="3"/>
+
+      <!-- battery -->
+      <rect x="55" y="690" width="280" height="122" rx="16" fill="#f8fafc" stroke="#cbd5e1"/>
+      <rect x="75" y="712" width="62" height="64" rx="7" fill="#e2e8f0" stroke="#94a3b8"/>
+      <rect x="88" y="704" width="16" height="8" rx="3" fill="#94a3b8"/>
+      <text x="106" y="748" text-anchor="middle" font-size="14" font-weight="700" fill="#334155">3.7 V</text>
+      <text x="160" y="726" font-size="13.5" font-weight="700" fill="#0f172a">Protected LiPo</text>
+      <text x="160" y="746" font-size="12" fill="#475569">500&#8211;1000 mAh</text>
+      <text x="160" y="764" font-size="12" fill="#475569">JST-PH 2.0 pigtail</text>
+      <text x="160" y="783" font-size="10.5" font-weight="600" fill="#b91c1c">No reverse-polarity protection</text>
+      <text x="160" y="801" font-size="10.5" fill="#64748b">BAT&#8722; is the pad nearest USB-C</text>
+      <text x="128" y="634" text-anchor="end" font-size="10" fill="#64748b">BAT&#8722;</text>
+      <text x="217" y="634" text-anchor="start" font-size="10" fill="#b91c1c">BAT+</text>
+
+      <!-- RTC -->
+      <rect x="520" y="90" width="340" height="250" rx="14" fill="#ffffff" stroke="#e2e8f0"/>
+      <text x="540" y="121" font-size="16.5" font-weight="700" fill="#0f172a">RTC &#8212; PCF8523</text>
+      <text x="540" y="143" font-size="11.5" fill="#64748b">0x68 (v1 carrier) &#183; RV-3028-C7 0x52 (final)</text>
+      <g font-size="12" fill="#475569">
+        <text x="535" y="184">VDD</text>
+        <text x="535" y="216">GND</text>
+        <text x="535" y="248">SDA</text>
+        <text x="535" y="280">SCL</text>
+      </g>
+      <g stroke="#cbd5e1" stroke-width="2.5" stroke-linecap="round">
+        <line x1="505" y1="180" x2="520" y2="180"/>
+        <line x1="505" y1="212" x2="520" y2="212"/>
+        <line x1="505" y1="244" x2="520" y2="244"/>
+        <line x1="505" y1="276" x2="520" y2="276"/>
+      </g>
+      <rect x="650" y="168" width="112" height="78" rx="9" fill="#f1f5f9" stroke="#cbd5e1"/>
+      <text x="706" y="203" text-anchor="middle" font-size="14" font-weight="700" fill="#334155">RTC</text>
+      <text x="706" y="220" text-anchor="middle" font-size="10.5" fill="#64748b">I2C</text>
+      <text x="650" y="270" font-size="11.5" fill="#334155">VBAT &#8594; GND</text>
+      <text x="650" y="288" font-size="11.5" fill="#64748b">no coin cell</text>
+      <text x="650" y="308" font-size="11.5" fill="#64748b">100 nF on VDD</text>
+
+      <!-- I2C and power runs -->
+      <g fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M375,166 H420 V180 H505" stroke="#ef4444"/>
+        <path d="M375,202 H440 V212 H505" stroke="#334155"/>
+        <path d="M375,254 H460 V244 H505" stroke="#2563eb"/>
+        <path d="M375,290 H480 V276 H505" stroke="#7c3aed"/>
+      </g>
+      <text x="520" y="326" font-size="11.5" fill="#64748b">Also on this bus: OLED, 0x3C</text>
+
+      <!-- battery sense -->
+      <rect x="520" y="390" width="440" height="160" rx="14" fill="#ffffff" stroke="#e2e8f0"/>
+      <text x="540" y="418" font-size="15" font-weight="700" fill="#0f172a">Battery sense</text>
+      <text x="540" y="452" font-size="11.5" font-weight="700" fill="#b91c1c">BAT+</text>
+      <line x1="575" y1="463" x2="600" y2="463" stroke="#dc2626" stroke-width="2.5"/>
+      <path d="M600,463 l8,-9 l10,18 l10,-18 l10,18 l10,-18 l10,18 l10,-18 l8,9" fill="none" stroke="#334155" stroke-width="2.5"/>
+      <line x1="676" y1="463" x2="710" y2="463" stroke="#334155" stroke-width="2.5"/>
+      <circle cx="690" cy="463" r="4" fill="#0f172a"/>
+      <path d="M710,463 l8,-9 l10,18 l10,-18 l10,18 l10,-18 l10,18 l10,-18 l8,9" fill="none" stroke="#334155" stroke-width="2.5"/>
+      <line x1="786" y1="463" x2="805" y2="463" stroke="#334155" stroke-width="2.5"/>
+      <line x1="805" y1="463" x2="805" y2="486" stroke="#334155" stroke-width="2.5"/>
+      <g stroke="#334155" stroke-width="2.5" stroke-linecap="round">
+        <line x1="792" y1="486" x2="818" y2="486"/>
+        <line x1="797" y1="492" x2="813" y2="492"/>
+        <line x1="802" y1="498" x2="808" y2="498"/>
+      </g>
+      <text x="620" y="442" text-anchor="middle" font-size="10.5" fill="#64748b">100k</text>
+      <text x="748" y="442" text-anchor="middle" font-size="10.5" fill="#64748b">100k</text>
+      <line x1="690" y1="463" x2="690" y2="498" stroke="#334155" stroke-width="2.5"/>
+      <line x1="678" y1="498" x2="702" y2="498" stroke="#334155" stroke-width="2.5"/>
+      <line x1="682" y1="506" x2="698" y2="506" stroke="#334155" stroke-width="2.5"/>
+      <line x1="690" y1="506" x2="690" y2="518" stroke="#334155" stroke-width="2.5"/>
+      <g stroke="#334155" stroke-width="2.5" stroke-linecap="round">
+        <line x1="677" y1="518" x2="703" y2="518"/>
+        <line x1="682" y1="524" x2="698" y2="524"/>
+        <line x1="687" y1="530" x2="693" y2="530"/>
+      </g>
+      <text x="708" y="504" font-size="10.5" fill="#64748b">100 nF</text>
+
+      <!-- D1 tap -->
+      <path d="M375,352 H500 V372 H690 V463" fill="none" stroke="#14b8a6" stroke-width="2.5" stroke-linejoin="round"/>
+      <text x="512" y="364" font-size="11" font-weight="700" fill="#0f766e">D1 / GPIO2</text>
+
+      <!-- USB detect -->
+      <rect x="520" y="580" width="440" height="150" rx="14" fill="#ffffff" stroke="#e2e8f0"/>
+      <text x="540" y="608" font-size="15" font-weight="700" fill="#0f172a">USB detect</text>
+      <text x="540" y="646" font-size="11.5" font-weight="700" fill="#b45309">5V (USB)</text>
+      <line x1="605" y1="653" x2="620" y2="653" stroke="#f59e0b" stroke-width="2.5"/>
+      <path d="M620,653 l8,-9 l10,18 l10,-18 l10,18 l10,-18 l10,18 l10,-18 l8,9" fill="none" stroke="#334155" stroke-width="2.5"/>
+      <line x1="696" y1="653" x2="720" y2="653" stroke="#334155" stroke-width="2.5"/>
+      <circle cx="706" cy="653" r="4" fill="#0f172a"/>
+      <path d="M720,653 l8,-9 l10,18 l10,-18 l10,18 l10,-18 l10,18 l10,-18 l8,9" fill="none" stroke="#334155" stroke-width="2.5"/>
+      <line x1="796" y1="653" x2="815" y2="653" stroke="#334155" stroke-width="2.5"/>
+      <line x1="815" y1="653" x2="815" y2="676" stroke="#334155" stroke-width="2.5"/>
+      <g stroke="#334155" stroke-width="2.5" stroke-linecap="round">
+        <line x1="802" y1="676" x2="828" y2="676"/>
+        <line x1="807" y1="682" x2="823" y2="682"/>
+        <line x1="812" y1="688" x2="818" y2="688"/>
+      </g>
+      <text x="640" y="632" text-anchor="middle" font-size="10.5" fill="#64748b">100k</text>
+      <text x="756" y="632" text-anchor="middle" font-size="10.5" fill="#64748b">100k</text>
+      <line x1="706" y1="653" x2="706" y2="688" stroke="#334155" stroke-width="2.5"/>
+      <line x1="694" y1="688" x2="718" y2="688" stroke="#334155" stroke-width="2.5"/>
+      <line x1="698" y1="696" x2="714" y2="696" stroke="#334155" stroke-width="2.5"/>
+      <line x1="706" y1="696" x2="706" y2="708" stroke="#334155" stroke-width="2.5"/>
+      <g stroke="#334155" stroke-width="2.5" stroke-linecap="round">
+        <line x1="693" y1="708" x2="719" y2="708"/>
+        <line x1="698" y1="714" x2="714" y2="714"/>
+        <line x1="703" y1="720" x2="709" y2="720"/>
+      </g>
+      <text x="724" y="694" font-size="10.5" fill="#64748b">100 nF</text>
+
+      <!-- D3 tap -->
+      <path d="M375,408 H500 V618 H706 V653" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linejoin="round"/>
+      <text x="498" y="596" text-anchor="end" font-size="11" font-weight="700" fill="#b45309">D3 / GPIO4</text>
+
+      <!-- optional camera gate -->
+      <rect x="520" y="755" width="440" height="165" rx="14" fill="#fffbeb" stroke="#f59e0b" stroke-dasharray="7 5"/>
+      <text x="600" y="782" font-size="14.5" font-weight="700" fill="#78350f">Optional camera gate</text>
+      <text x="600" y="797" font-size="11" fill="#92400e">Only if sleep is ~20 mA</text>
+
+      <path d="M375,464 H490 V855 H560" fill="none" stroke="#f97316" stroke-width="2.5" stroke-linejoin="round"/>
+      <text x="492" y="846" font-size="11" font-weight="700" fill="#c2410c">D6</text>
+
+      <line x1="560" y1="855" x2="560" y2="850" stroke="#334155" stroke-width="2.5"/>
+      <path d="M560,855 l-9,-8 l18,-10 l-18,-10 l18,-10 l-18,-10 l18,-10 l-9,-8" fill="none" stroke="#334155" stroke-width="2.5"/>
+      <line x1="560" y1="799" x2="560" y2="791" stroke="#334155" stroke-width="2.5"/>
+      <text x="552" y="782" font-size="10.5" font-weight="700" fill="#b91c1c">3V3</text>
+      <text x="532" y="830" font-size="10" fill="#64748b">100k</text>
+
+      <line x1="560" y1="855" x2="610" y2="855" stroke="#334155" stroke-width="2.5"/>
+      <rect x="610" y="820" width="120" height="70" rx="9" fill="#ffffff" stroke="#d97706"/>
+      <text x="670" y="850" text-anchor="middle" font-size="12" font-weight="700" fill="#78350f">AO3401</text>
+      <text x="670" y="868" text-anchor="middle" font-size="10.5" fill="#92400e">P-FET</text>
+      <line x1="670" y1="820" x2="670" y2="800" stroke="#334155" stroke-width="2.5"/>
+      <text x="680" y="816" font-size="9" fill="#92400e">S &#183; 3V3</text>
+      <text x="600" y="850" font-size="9.5" font-weight="700" fill="#92400e">G</text>
+      <text x="738" y="850" font-size="9.5" font-weight="700" fill="#92400e">D</text>
+      <line x1="730" y1="855" x2="750" y2="855" stroke="#334155" stroke-width="2.5"/>
+
+      <rect x="750" y="829" width="180" height="52" rx="8" fill="#ffffff" stroke="#fcd34d"/>
+      <text x="765" y="851" font-size="11.5" font-weight="700" fill="#78350f">Camera 3.3 V feed</text>
+      <text x="765" y="869" font-size="10.5" fill="#92400e">keep the SD slot powered</text>
+      <text x="600" y="905" font-size="10.5" fill="#92400e">100k pull-up from gate to 3V3</text>
+
+      <text x="28" y="932" font-size="11.5" fill="#64748b">D2/GPIO3 is an ESP32-S3 strapping pin &#8212; the dividers use D1 and D3. No switch in v1; the case keeps a removable blank.</text>
+    </svg>
+  </div>
+
+  <div class="side" style="left:1075px;top:205px;width:485px;">
+    <div class="eyebrow">Decisions</div>
+
+    <div class="note">
+      <div class="tag">Battery</div>
+      <h3>Protected LiPo cell</h3>
+      <p><strong>3.7 V, 500&#8211;1000 mAh.</strong> 1000 mAh is the default if the case fits; 500 mAh is the small-case fallback. JST-PH 2.0 pigtail to <strong>BAT+ / BAT&#8722;</strong>.</p>
+    </div>
+
+    <div class="note">
+      <div class="tag">Charging</div>
+      <h3>Onboard, no module</h3>
+      <p>SGM40567 at <strong>4.2 V, ~110 mA</strong> from USB-C. A 1000 mAh cell takes about 10&#8211;12 h; charge overnight. C-to-C chargers work.</p>
+    </div>
+
+    <div class="note">
+      <div class="tag">Timekeeping</div>
+      <h3>PCF8523, then RV-3028</h3>
+      <p><strong>0x68</strong> on a carrier for v1; <strong>0x52</strong> on the final PCB. Runs from <strong>3V3</strong> and shares D4/D5 with the OLED. <strong>VBAT ties to GND</strong> &#8212; no coin cell.</p>
+    </div>
+
+    <div class="note">
+      <h3>If the battery drains</h3>
+      <p>The RTC loses time only when 3V3 dies. NTP or the browser sets it on the next web session; no separate backup in v1.</p>
+    </div>
+
+    <div class="note">
+      <h3>No switch in v1</h3>
+      <p>Deep sleep is the off state. A switch blank stays in the case; adding a switch later cuts 3V3, so it also needs a <strong>0.1 F supercap or CR1220</strong>.</p>
+    </div>
+
+    <div class="note">
+      <h3>Stage 4 pins</h3>
+      <p><strong>D1</strong> battery sense &#183; <strong>D3</strong> USB detect &#183; <strong>D6</strong> camera gate (optional). Avoid <strong>D2/GPIO3</strong> &#8212; it is a strapping pin.</p>
+    </div>
+
+    <div class="rule">
+      <strong>The gate is a contingency.</strong> Post-capture sleep must measure &#8804;3 mA. If it is ~20 mA, isolate the camera&#8217;s 3.3 V rail; the switch is the fallback.
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

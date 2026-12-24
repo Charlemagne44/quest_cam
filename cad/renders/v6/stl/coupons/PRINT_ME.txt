@@ -1,0 +1,24 @@
+Quest Camera Case 06 — new-interface coupons
+==============================================
+
+coupon_power.stl
+  Battery curb + revised RTC mezzanine + -X/+Y shell stubs.
+  Print floor/back on the bed, walls up.
+  Check: pouch enters from the open front; N-end -X shell corner no longer pinches.
+  Check: PCF8523 seats flat; mid-pouch gusset carries the -X rail.
+
+coupon_shutter.stl
+  OLED pocket + raised +X shutter saddle/square.
+  Print back plate on the bed, +X wall vertical.
+  ADD SUPPORTS under the saddle floor (7.5 mm cantilever at Z about 14-15 mm).
+  Check: real OLED drops in pins-up; rear pins clear the saddle; switch drops into the U-saddle.
+
+coupon_updates.3mf
+  Both coupons on one bed as named objects. Import into Bambu Studio and slice.
+  Supports still needed under the shutter saddle floor.
+
+Notes
+-----
+- These are STL/3MF geometry only; they still need slicing for the printer.
+- Modeled pin protrusion is 10.0 mm. If your caliper reading differs, update
+  OLED_PIN_REAR_H in cad/coupons_v6.scad and re-export before printing.

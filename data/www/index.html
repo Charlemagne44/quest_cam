@@ -1,0 +1,1582 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>Quest Camera</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #fff;
+    --surface: #f2f2f7;
+    --fill: rgba(120,120,128,.14);
+    --seg: #fff;
+    --line: rgba(60,60,67,.16);
+    --text: #000;
+    --muted: #6e6e73;
+    --danger: #ff3b30;
+    --paper1: #d1d1d6;
+    --paper2: #e5e5ea;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #000;
+      --surface: #1c1c1e;
+      --fill: rgba(120,120,128,.28);
+      --seg: #636366;
+      --line: rgba(84,84,88,.55);
+      --text: #fff;
+      --muted: #98989d;
+      --danger: #ff453a;
+      --paper1: #3a3a3c;
+      --paper2: #262628;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+  }
+  header {
+    display: flex;
+    gap: .75rem;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 1.5rem 1.25rem .5rem;
+    max-width: 60rem;
+    margin: 0 auto;
+  }
+  header h1 { font-size: 1.9rem; margin: 0; font-weight: 600; letter-spacing: -.02em; }
+  #status { color: var(--muted); font-size: .8rem; text-align: right; }
+  #status b { color: var(--text); font-weight: 500; }
+  nav {
+    display: flex;
+    gap: 2px;
+    padding: 2px;
+    width: calc(100% - 2.5rem);
+    max-width: 57.5rem;
+    margin: .5rem auto 0;
+    background: var(--fill);
+    border-radius: .65rem;
+    overflow-x: auto;
+  }
+  nav button {
+    flex: 1 0 auto;
+    background: transparent;
+    border: 0;
+    color: var(--text);
+    padding: .35rem .6rem;
+    border-radius: .5rem;
+    font: inherit;
+    font-size: .85rem;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  nav button[aria-current="true"] {
+    background: var(--seg);
+    box-shadow: 0 1px 3px rgba(0,0,0,.15);
+  }
+  main { max-width: 60rem; margin: 0 auto; padding: 1rem 1.25rem 4rem; }
+  section[hidden] { display: none; }
+  h2 { font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 1.75rem 0 .4rem .25rem; font-weight: 500; }
+  .quest {
+    background: var(--surface);
+    border-radius: 1.1rem;
+    padding: 1.25rem;
+    margin-top: .5rem;
+  }
+  .quest p { font-size: 1.5rem; font-weight: 600; letter-spacing: -.01em; margin: .25rem 0 1.1rem; line-height: 1.2; }
+  .quest .meta { color: var(--muted); font-size: .8rem; }
+  .quest .meta[hidden] { display: none; }
+  .quest.free { box-shadow: inset 0 0 0 1px var(--line); }
+  .row { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+  button, .button {
+    background: var(--fill);
+    border: 0;
+    color: var(--text);
+    padding: .5rem 1rem;
+    border-radius: 999px;
+    font: inherit;
+    font-size: .9rem;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+  }
+  button:active, .button:active { opacity: .6; }
+  button.primary { background: var(--text); color: var(--bg); }
+  button.danger { color: var(--danger); }
+  button:disabled { opacity: .4; cursor: default; }
+  select, input[type=text], input[type=password], input[type=url] {
+    background: var(--fill);
+    border: 0;
+    color: var(--text);
+    padding: .6rem .85rem;
+    border-radius: .7rem;
+    font: inherit;
+    font-size: 1rem;
+    max-width: 100%;
+  }
+  select { font-size: .9rem; padding: .5rem .75rem; }
+  input[type=text], input[type=password], input[type=url] { width: 100%; }
+  input::placeholder { color: var(--muted); }
+  input[type=checkbox] { accent-color: var(--text); }
+  .day { margin: 1.5rem 0 .25rem .1rem; font-size: 1.05rem; font-weight: 600; letter-spacing: -.01em; }
+  .day:first-child { margin-top: .75rem; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+    gap: 1.1rem .5rem;
+    margin-top: .5rem;
+  }
+  .thumb, .face {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    background: var(--surface);
+    border: 0;
+    border-radius: .75rem;
+    overflow: hidden;
+    padding: 0;
+  }
+  .thumb { cursor: zoom-in; }
+  .thumb img, .face img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb .caption, .face .caption {
+    position: absolute;
+    inset: auto 0 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: .08rem;
+    padding: .5rem .4rem .3rem;
+    background: linear-gradient(transparent, rgba(0,0,0,.62) 22%, rgba(0,0,0,.9));
+    text-align: left;
+  }
+  .thumb .prompt, .face .prompt {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    max-height: 2.4em;
+    color: #fff;
+    font-size: .65rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-shadow: 0 1px 2px rgba(0,0,0,.85);
+  }
+  .prompt.free { font-style: italic; }
+  .thumb .when, .face .when {
+    overflow: hidden;
+    color: #c7c7c7;
+    font-size: .56rem;
+    line-height: 1.1;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .face .caption { padding-right: 1.5rem; }
+  .stack-tile {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    padding: 0;
+    border: 0;
+    background: none;
+    border-radius: .75rem;
+    cursor: pointer;
+    text-align: left;
+  }
+  .stack-tile .layer {
+    position: absolute;
+    inset: 0;
+    border-radius: .75rem;
+    transform-origin: bottom center;
+  }
+  .stack-tile .l1 { background: var(--paper1); transform: translateY(5px) scale(.94); }
+  .stack-tile .l2 { background: var(--paper2); transform: translateY(10px) scale(.88); }
+  .stack-tile .face { position: absolute; inset: 0; height: 100%; }
+  .badge {
+    position: absolute;
+    top: .4rem;
+    right: .4rem;
+    min-width: 1.5rem;
+    padding: .05rem .45rem;
+    border-radius: 999px;
+    background: rgba(0,0,0,.55);
+    color: #fff;
+    font-size: .7rem;
+    font-weight: 600;
+    text-align: center;
+  }
+  .chev {
+    position: absolute;
+    right: .6rem;
+    bottom: .55rem;
+    width: .42rem;
+    height: .42rem;
+    border-right: 2px solid #fff;
+    border-bottom: 2px solid #fff;
+    transform: rotate(45deg);
+  }
+  .stack-open {
+    grid-column: 1 / -1;
+    background: var(--surface);
+    border-radius: 1rem;
+    padding: .4rem;
+  }
+  .stack-open .stack-toggle {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    padding: .45rem .5rem .6rem;
+    background: none;
+    border-radius: .6rem;
+    text-align: left;
+    font-weight: 400;
+  }
+  .stack-open .title { display: block; font-size: .95rem; font-weight: 600; line-height: 1.25; }
+  .stack-open .title.free { font-style: italic; }
+  .stack-open .meta { display: block; color: var(--muted); font-size: .75rem; }
+  .stack-open .hint { color: var(--muted); font-size: .8rem; white-space: nowrap; display: flex; align-items: center; gap: .5rem; }
+  .stack-open .chev {
+    position: static;
+    border-color: var(--muted);
+    transform: rotate(-135deg) translate(-2px, -2px);
+  }
+  .stack-open .thumb { background: var(--bg); }
+  .stack-open .thumb .prompt { display: none; }
+  .stack-open .grid { margin-top: 0; gap: .5rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    .stack-open.fresh .grid { animation: rise .22s ease-out; }
+    @keyframes rise { from { opacity: 0; transform: translateY(-6px); } }
+  }
+  .empty { color: var(--muted); padding: 1.5rem 0; }
+  .list { display: flex; flex-direction: column; background: var(--surface); border-radius: .9rem; overflow: hidden; margin-top: .5rem; }
+  .list:empty { display: none; }
+  .list > .empty { padding: .9rem 1rem; }
+  .item {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem .75rem;
+    align-items: center;
+    justify-content: space-between;
+    padding: .65rem 1rem;
+    border-top: 1px solid var(--line);
+  }
+  .item:first-child { border-top: 0; }
+  .item > div:first-child { flex: 1 1 8rem; min-width: 0; }
+  .item .name { font-weight: 500; overflow-wrap: anywhere; }
+  .item .sub { color: var(--muted); font-size: .75rem; }
+  .item .actions { display: flex; gap: .35rem; flex-wrap: wrap; }
+  .item button { padding: .3rem .7rem; font-size: .8rem; }
+  form.stack { display: grid; gap: .5rem; max-width: 24rem; margin-top: .5rem; }
+  label.check { display: flex; gap: .5rem; align-items: center; color: var(--muted); font-size: .85rem; }
+  dl.kv { display: grid; grid-template-columns: max-content 1fr; gap: .4rem 1rem; font-size: .85rem; margin: .5rem 0; padding: .8rem 1rem; background: var(--surface); border-radius: .9rem; }
+  dl.kv:empty { display: none; }
+  dl.kv dt { color: var(--muted); }
+  dl.kv dd { margin: 0; overflow-wrap: anywhere; }
+  #notice {
+    display: none;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line);
+    color: var(--text);
+    border-radius: .9rem;
+    padding: .7rem .9rem;
+    font-size: .85rem;
+    margin-top: .75rem;
+  }
+  #toast {
+    position: fixed;
+    left: 50%;
+    bottom: 1.25rem;
+    transform: translateX(-50%);
+    background: var(--text);
+    color: var(--bg);
+    padding: .55rem 1rem;
+    border-radius: 999px;
+    box-shadow: 0 4px 16px rgba(0,0,0,.2);
+    font-size: .85rem;
+    max-width: calc(100vw - 2rem);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .15s;
+  }
+  #toast.show { opacity: 1; }
+  #lightbox {
+    --text: #fff;
+    --muted: #a1a1a6;
+    --fill: rgba(255,255,255,.16);
+    --danger: #ff453a;
+    color: var(--text);
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.96);
+    display: none;
+    flex-direction: column;
+    z-index: 10;
+  }
+  #lightbox.open { display: flex; }
+  #lightbox .bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    justify-content: space-between;
+    align-items: center;
+    padding: .6rem .9rem;
+  }
+  #lightbox .cap {
+    display: flex;
+    flex: 1 1 14rem;
+    flex-direction: column;
+    gap: .05rem;
+    min-width: 0;
+  }
+  #lightbox .cap .quest-id {
+    color: var(--muted);
+    font-size: .68rem;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  #lightbox .cap .quest-prompt { color: var(--text); font-size: .95rem; font-weight: 500; line-height: 1.25; }
+  #lightbox .cap .quest-meta { color: var(--muted); font-size: .75rem; }
+  #lightbox img {
+    flex: 1;
+    min-height: 0;
+    object-fit: contain;
+    width: 100%;
+    padding: 0 .75rem .75rem;
+  }
+  @media (max-width: 30rem) {
+    header { flex-direction: column; align-items: flex-start; gap: .1rem; }
+    #status { text-align: left; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Quest Camera</h1>
+  <div id="status">connecting…</div>
+</header>
+
+<nav aria-label="Sections">
+  <button data-view="quest" aria-current="true">Quest</button>
+  <button data-view="gallery">Gallery</button>
+  <button data-view="networks">Wi-Fi</button>
+  <button data-view="settings">Settings</button>
+</nav>
+
+<main>
+  <section id="view-quest">
+    <div id="notice"></div>
+    <div class="quest">
+      <div class="meta" id="quest-id">Quest</div>
+      <p id="quest-prompt">Loading…</p>
+      <div class="meta" id="quest-today" hidden></div>
+      <div class="row">
+        <button class="primary" id="btn-refresh">Refresh</button>
+        <button id="btn-mode">Free shoot</button>
+        <button data-goto="gallery">Gallery</button>
+      </div>
+    </div>
+    <h2>Device</h2>
+    <dl class="kv" id="quest-stats"></dl>
+  </section>
+
+  <section id="view-gallery" hidden>
+    <div class="row">
+      <button class="primary" id="btn-download-all">Download all</button>
+      <button id="btn-gallery-refresh">Refresh</button>
+      <span class="empty" id="gallery-count" style="padding:0"></span>
+    </div>
+    <div id="grid"></div>
+    <div class="empty" id="gallery-empty" hidden>No photos yet. Take one with the shutter.</div>
+    <div class="row" style="margin-top:1rem">
+      <button id="btn-more" hidden>Load more</button>
+    </div>
+  </section>
+
+  <section id="view-networks" hidden>
+    <h2>Current</h2>
+    <dl class="kv" id="net-current"></dl>
+
+    <h2>Saved networks</h2>
+    <div class="list" id="net-list"></div>
+
+    <h2>Add a network</h2>
+    <form class="stack" id="net-form">
+      <input type="text" id="net-ssid" placeholder="Network name" autocomplete="off" required>
+      <input type="password" id="net-pass" placeholder="Password (blank for open)" autocomplete="off">
+      <label class="check"><input type="checkbox" id="net-hidden"> Hidden network</label>
+      <div class="row">
+        <button class="primary" type="submit">Save</button>
+        <button type="button" id="btn-scan">Scan nearby</button>
+      </div>
+    </form>
+    <div class="list" id="scan-list"></div>
+  </section>
+
+  <section id="view-settings" hidden>
+    <h2>Device</h2>
+    <dl class="kv" id="set-device"></dl>
+    <h2>Firmware update</h2>
+    <p class="meta" id="upd-status" style="color:var(--muted);font-size:.85rem;margin:.25rem 0 .6rem">Not configured</p>
+    <form class="stack" id="upd-form">
+      <input type="url" id="upd-url" placeholder="https://host/questcam" autocomplete="off" spellcheck="false">
+      <div class="row">
+        <button class="primary" type="submit" id="btn-upd-save">Save</button>
+        <button type="button" id="btn-upd-check">Check now</button>
+        <button type="button" id="btn-upd-apply" disabled>Install update</button>
+      </div>
+    </form>
+    <h2>Clock</h2>
+    <dl class="kv" id="set-clock"></dl>
+    <div class="row" style="margin-bottom:.6rem">
+      <select id="tz-select" aria-label="Time zone"></select>
+      <button id="btn-tz-detect">Use this device's zone</button>
+    </div>
+    <div class="row">
+      <button id="btn-set-time">Set time from this device</button>
+      <button id="btn-rebuild">Rebuild photo index</button>
+      <button id="btn-player" class="button" target="_blank" rel="noopener">Open JSON status</button>
+    </div>
+  </section>
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Photo">
+  <div class="bar">
+    <div class="cap" id="lb-cap">
+      <span class="quest-id" id="lb-quest"></span>
+      <span class="quest-prompt" id="lb-prompt"></span>
+      <span class="quest-meta" id="lb-meta"></span>
+    </div>
+    <div class="row">
+      <a class="button" id="lb-download" download>Download</a>
+      <button class="danger" id="lb-delete">Delete</button>
+      <button id="lb-close">Close</button>
+    </div>
+  </div>
+  <img id="lb-img" alt="">
+</div>
+
+<script>
+"use strict";
+
+const $ = (selector) => document.querySelector(selector);
+const state = {
+  view: "quest",
+  status: null,
+  update: null,
+  updateUrlDirty: false,
+  items: [],
+  next: "",
+  total: 0,
+  current: null,
+  autoTimeTried: false,
+  downloading: false,
+  expanded: new Set(),  // keys of open stacks; survives re-render, paging and delete
+  fresh: "",
+  focusKey: "",
+  updatePoll: null,
+};
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function toast(message) {
+  const node = $("#toast");
+  node.textContent = message;
+  node.classList.add("show");
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => node.classList.remove("show"), 3200);
+}
+
+async function api(path, options) {
+  const response = await fetch(path, options);
+  const text = await response.text();
+  let data = {};
+  if (text) {
+    try { data = JSON.parse(text); } catch { data = {}; }
+  }
+  if (!response.ok) {
+    throw new Error(data.error || `HTTP ${response.status}`);
+  }
+  return data;
+}
+
+function bytes(value) {
+  if (!value) return "0 B";
+  const units = ["B", "KB", "MB", "GB"];
+  let index = 0;
+  let size = value;
+  while (size >= 1024 && index < units.length - 1) {
+    size /= 1024;
+    index += 1;
+  }
+  return `${size.toFixed(size >= 10 || index === 0 ? 0 : 1)} ${units[index]}`;
+}
+
+function kv(target, entries) {
+  target.replaceChildren();
+  for (const [key, value] of entries) {
+    const dt = document.createElement("dt");
+    dt.textContent = key;
+    const dd = document.createElement("dd");
+    dd.textContent = value === "" || value === null ? "—" : value;
+    target.append(dt, dd);
+  }
+}
+
+// The quest is stored with each capture, so it stays correct even after the
+// daily prompt has moved on.
+function questLabel(item) {
+  const prompt = (item.prompt || "").trim();
+  if (prompt) return prompt;
+  const id = (item.quest_id || "").trim();
+  return id ? `Quest ${id}` : "Free shot";
+}
+
+function isFreeShot(item) {
+  return !(item.quest_id || "").trim() && !(item.prompt || "").trim();
+}
+
+const pad2 = (value) => String(value).padStart(2, "0");
+
+// Timestamps are the camera's local time with an offset
+// ("2026-11-20T10:30:05-05:00"), shown as stored. Photos taken before the
+// camera knew its zone carry a trailing "Z" (UTC); those are converted to this
+// browser's local time so the gallery reads consistently.
+function parseCaptured(value) {
+  const match = /^(\d{4}-\d\d-\d\d)T(\d\d:\d\d)(?::\d\d)?(Z|[+-]\d\d:\d\d)$/.exec(value || "");
+  if (!match) return null;
+  if (match[3] !== "Z") {
+    return { date: match[1], time: match[2], offset: match[3], legacy: false };
+  }
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return null;
+  return {
+    date: `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`,
+    time: `${pad2(d.getHours())}:${pad2(d.getMinutes())}`,
+    offset: "",
+    legacy: true,
+  };
+}
+
+function capturedLabel(item) {
+  const value = item.captured_at || "";
+  if (!value) return item.id;
+  const parsed = parseCaptured(value);
+  return parsed ? `${parsed.date} ${parsed.time}` : value.slice(0, 16).replace("T", " ");
+}
+
+// Lightbox detail: the offset the camera recorded, or a note for old UTC stamps.
+function capturedDetail(item) {
+  const label = capturedLabel(item);
+  const parsed = parseCaptured(item.captured_at || "");
+  if (!parsed) return label;
+  if (parsed.legacy) return `${label} · converted from UTC`;
+  return `${label} (UTC${parsed.offset})`;
+}
+
+function setView(name) {
+  state.view = name;
+  for (const button of document.querySelectorAll("nav button")) {
+    button.setAttribute("aria-current", String(button.dataset.view === name));
+  }
+  for (const section of document.querySelectorAll("main > section")) {
+    section.hidden = section.id !== `view-${name}`;
+  }
+  if (name === "gallery") replayGallery(true);
+  if (name === "networks") refreshNetworks();
+  if (name === "settings") {
+    renderSettings();
+    refreshUpdate();
+    if (!state.updatePoll) {
+      state.updatePoll = setInterval(() => {
+        if (state.view === "settings" && document.visibilityState === "visible") {
+          refreshUpdate();
+        }
+      }, 4000);
+    }
+  } else if (state.updatePoll) {
+    clearInterval(state.updatePoll);
+    state.updatePoll = null;
+  }
+}
+
+async function refreshStatus() {
+  try {
+    const status = await api("/api/status");
+    state.status = status;
+    renderStatus();
+    renderQuest();
+    renderSettings();
+    maybeSetTime();
+  } catch (error) {
+    $("#status").textContent = "offline";
+    console.warn(error);
+  }
+}
+
+function renderStatus() {
+  const status = state.status;
+  if (!status) return;
+  const where = status.mode === "online" ? (status.ssid || "online")
+    : status.mode === "ap" ? "access point"
+    : status.mode;
+  const parts = [where];
+  if (status.ip) parts.push(status.ip);
+  if (status.mode === "online" && status.rssi) parts.push(`${status.rssi} dBm`);
+  parts.push(`${status.captures} photos`);
+  $("#status").textContent = parts.join(" · ");
+
+  const notice = $("#notice");
+  if (status.ap_active) {
+    notice.style.display = "block";
+    notice.textContent = `Access point active: join "${status.ssid}" to browse.`;
+  } else if (status.failure && status.failure !== "none") {
+    notice.style.display = "block";
+    notice.textContent = `Network: ${status.failure.replace(/-/g, " ")}${status.failure_ssid ? ` (${status.failure_ssid})` : ""}.`;
+  } else {
+    notice.style.display = "none";
+  }
+}
+
+function renderQuest() {
+  const status = state.status;
+  if (!status) return;
+  const free = status.capture_mode === "free";
+  $(".quest").classList.toggle("free", free);
+  $("#btn-mode").textContent = free ? "Back to quest" : "Free shoot";
+  const today = $("#quest-today");
+  if (free) {
+    $("#quest-id").textContent = `Free shoot · ${status.date}`;
+    $("#quest-prompt").textContent = "No prompt. Photos are saved without a quest.";
+    today.hidden = false;
+    today.textContent = status.quest.prompt
+      ? `Today's quest (${status.quest.id}): ${status.quest.prompt}`
+      : "";
+  } else {
+    $("#quest-id").textContent = `Quest ${status.quest.id || "?"} · ${status.date}`;
+    $("#quest-prompt").textContent = status.quest.prompt || "No quest loaded.";
+    today.hidden = true;
+    today.textContent = "";
+  }
+  kv($("#quest-stats"), [
+    ["Photos", String(status.captures)],
+    ["Card", status.card.mounted ? `${bytes(status.card.total - status.card.used)} free` : "not mounted"],
+    ["Camera", status.camera ? "ready" : "unavailable"],
+    ["Clock", status.time_source],
+    ["Address", status.ip || "—"],
+    ["Uptime", `${Math.floor(status.uptime / 60)} min`],
+  ]);
+}
+
+function renderSettings() {
+  const status = state.status;
+  if (!status) return;
+  const build = status.fw_build != null ? ` (build ${status.fw_build})` : "";
+  kv($("#set-device"), [
+    ["Device", status.device_id],
+    ["Firmware", `${status.fw}${build}`],
+    ["Hostname", `${status.hostname}.local`],
+    ["Photos", String(status.captures)],
+    ["Index", status.index_ready ? "ready" : (status.index_error || "unavailable")],
+  ]);
+  kv($("#set-clock"), [
+    ["Device time", (status.time || "").replace("T", " ")],
+    ["Time zone", zoneLabel(status.tz)],
+    ["Source", status.time_source],
+    ["This device", new Date().toLocaleString()],
+  ]);
+  renderZoneSelect(status.tz);
+  $("#btn-player").href = "/api/status";
+  renderUpdatePanel(state.update);
+}
+
+function renderUpdatePanel(update) {
+  const statusEl = $("#upd-status");
+  const applyBtn = $("#btn-upd-apply");
+  const urlInput = $("#upd-url");
+  if (!statusEl || !applyBtn || !urlInput) return;
+
+  if (update && !state.updateUrlDirty && document.activeElement !== urlInput) {
+    urlInput.value = update.url || "";
+  }
+
+  if (!update) {
+    statusEl.textContent = "Loading update status…";
+    applyBtn.disabled = true;
+    return;
+  }
+
+  const current = `${update.current_version} (build ${update.current_build})`;
+  const typed = urlInput.value.trim();
+  if (update.state === "available" && update.pending) {
+    statusEl.textContent =
+      `Update available: ${update.pending.version} (build ${update.pending.build}, ${bytes(update.pending.size)}). Current ${current}.`;
+  } else if (update.state === "checking") {
+    statusEl.textContent = typed || update.url
+      ? `Checking ${typed || update.url}…`
+      : "Checking for update…";
+  } else if (update.state === "applying") {
+    statusEl.textContent = "Installing update… the camera will reboot.";
+  } else if (update.state === "error") {
+    statusEl.textContent = `Error: ${update.last_error || "update failed"}. Current ${current}.`;
+  } else if (!update.url) {
+    statusEl.textContent = `Current ${current}. No update source configured.`;
+  } else {
+    statusEl.textContent = `Source ${update.url}. Current ${current}.`;
+  }
+  applyBtn.disabled = update.state !== "available";
+}
+
+async function refreshUpdate() {
+  try {
+    const update = await api("/api/update");
+    const wasAvailable = state.update && state.update.state === "available";
+    state.update = update;
+    renderUpdatePanel(update);
+    if (update.state === "available" && !wasAvailable && update.pending) {
+      toast(`Update available: ${update.pending.version}`);
+    }
+  } catch (error) {
+    $("#upd-status").textContent = `Could not load update status: ${error.message}`;
+    $("#btn-upd-apply").disabled = true;
+  }
+}
+
+async function saveUpdateUrl(event) {
+  event.preventDefault();
+  const url = $("#upd-url").value.trim();
+  try {
+    const result = await api("/api/update", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url }),
+    });
+    state.update = {
+      ...(state.update || {}),
+      url: result.url || "",
+      state: "idle",
+      last_error: "",
+      pending: undefined,
+    };
+    state.updateUrlDirty = false;
+    renderUpdatePanel(state.update);
+    toast(result.url ? "Update source saved" : "Update source cleared");
+  } catch (error) {
+    toast(`Could not save update URL: ${error.message}`);
+  }
+}
+
+async function checkUpdateNow() {
+  const typed = $("#upd-url").value.trim();
+  try {
+    $("#btn-upd-check").disabled = true;
+    const options = { method: "POST" };
+    if (typed) {
+      options.headers = { "Content-Type": "application/json" };
+      options.body = JSON.stringify({ url: typed });
+    }
+    const result = await api("/api/update/check", options);
+    state.update = {
+      ...(state.update || {}),
+      ...result,
+      url: (state.update && state.update.url) || "",
+      current_version: result.current_version,
+      current_build: result.current_build,
+    };
+    renderUpdatePanel(state.update);
+    if (result.state === "available" && result.pending) {
+      toast(`Update available: ${result.pending.version}`);
+    } else if (result.state === "idle") {
+      toast("Firmware is up to date");
+    } else if (result.state === "error") {
+      toast(result.last_error || "Update check failed");
+    }
+  } catch (error) {
+    toast(`Update check failed: ${error.message}`);
+    await refreshUpdate();
+  } finally {
+    $("#btn-upd-check").disabled = false;
+  }
+}
+
+async function applyUpdateNow() {
+  if (!state.update || state.update.state !== "available") return;
+  const version = state.update.pending && state.update.pending.version;
+  if (!window.confirm(`Install firmware ${version || "update"}? The camera will reboot.`)) {
+    return;
+  }
+  try {
+    $("#btn-upd-apply").disabled = true;
+    await api("/api/update/apply", { method: "POST" });
+    toast("Installing update… the page will disconnect");
+    $("#upd-status").textContent = "Installing update… the camera will reboot.";
+  } catch (error) {
+    toast(`Install failed: ${error.message}`);
+    await refreshUpdate();
+  }
+}
+
+// ------------------------------------------------------------- time zone
+
+// POSIX TZ rules the camera understands, keyed by the IANA names a browser
+// reports. `std` is standard-time minutes west of UTC and `dst` marks a zone
+// with daylight saving; those two are the fallback when the browser reports a
+// name that is not listed here.
+const ZONES = [
+  { label: "UTC", posix: "UTC0", iana: ["UTC", "Etc/UTC", "Etc/GMT"], std: 0, dst: false },
+  { label: "Hawaii", posix: "HST10", iana: ["Pacific/Honolulu"], std: 600, dst: false },
+  { label: "Alaska", posix: "AKST9AKDT,M3.2.0,M11.1.0", iana: ["America/Anchorage", "America/Juneau"], std: 540, dst: true },
+  { label: "Pacific (US/Canada)", posix: "PST8PDT,M3.2.0,M11.1.0", iana: ["America/Los_Angeles", "America/Vancouver", "America/Tijuana"], std: 480, dst: true },
+  { label: "Arizona", posix: "MST7", iana: ["America/Phoenix"], std: 420, dst: false },
+  { label: "Mountain (US/Canada)", posix: "MST7MDT,M3.2.0,M11.1.0", iana: ["America/Denver", "America/Boise", "America/Edmonton"], std: 420, dst: true },
+  { label: "Central (US/Canada)", posix: "CST6CDT,M3.2.0,M11.1.0", iana: ["America/Chicago", "America/Winnipeg", "America/Menominee"], std: 360, dst: true },
+  { label: "Central Mexico", posix: "CST6", iana: ["America/Mexico_City", "America/Regina", "America/Guatemala", "America/Costa_Rica"], std: 360, dst: false },
+  { label: "Eastern (US/Canada)", posix: "EST5EDT,M3.2.0,M11.1.0", iana: ["America/New_York", "America/Toronto", "America/Detroit", "America/Indiana/Indianapolis", "America/Kentucky/Louisville"], std: 300, dst: true },
+  { label: "Atlantic (Canada)", posix: "AST4ADT,M3.2.0,M11.1.0", iana: ["America/Halifax", "Atlantic/Bermuda"], std: 240, dst: true },
+  { label: "Newfoundland", posix: "NST3:30NDT,M3.2.0,M11.1.0", iana: ["America/St_Johns"], std: 210, dst: true },
+  { label: "Brasilia / Buenos Aires (UTC-3)", posix: "<-03>3", iana: ["America/Sao_Paulo", "America/Argentina/Buenos_Aires", "America/Buenos_Aires", "America/Montevideo"], std: 180, dst: false },
+  { label: "London / Dublin", posix: "GMT0BST,M3.5.0/1,M10.5.0", iana: ["Europe/London", "Europe/Dublin"], std: 0, dst: true },
+  { label: "Lisbon", posix: "WET0WEST,M3.5.0/1,M10.5.0", iana: ["Europe/Lisbon", "Atlantic/Canary"], std: 0, dst: true },
+  { label: "Central Europe", posix: "CET-1CEST,M3.5.0,M10.5.0/3", iana: ["Europe/Paris", "Europe/Berlin", "Europe/Madrid", "Europe/Rome", "Europe/Amsterdam", "Europe/Brussels", "Europe/Vienna", "Europe/Zurich", "Europe/Stockholm", "Europe/Oslo", "Europe/Copenhagen", "Europe/Prague", "Europe/Warsaw", "Europe/Budapest"], std: -60, dst: true },
+  { label: "Eastern Europe", posix: "EET-2EEST,M3.5.0/3,M10.5.0/4", iana: ["Europe/Athens", "Europe/Helsinki", "Europe/Kiev", "Europe/Kyiv", "Europe/Bucharest", "Europe/Sofia", "Europe/Riga", "Europe/Vilnius", "Europe/Tallinn"], std: -120, dst: true },
+  { label: "South Africa", posix: "SAST-2", iana: ["Africa/Johannesburg"], std: -120, dst: false },
+  { label: "West Africa", posix: "WAT-1", iana: ["Africa/Lagos"], std: -60, dst: false },
+  { label: "East Africa / Moscow / Istanbul (UTC+3)", posix: "<+03>-3", iana: ["Africa/Nairobi", "Europe/Moscow", "Europe/Istanbul", "Europe/Minsk", "Asia/Riyadh", "Asia/Baghdad"], std: -180, dst: false },
+  { label: "Gulf (UTC+4)", posix: "<+04>-4", iana: ["Asia/Dubai", "Asia/Baku"], std: -240, dst: false },
+  { label: "Pakistan", posix: "PKT-5", iana: ["Asia/Karachi"], std: -300, dst: false },
+  { label: "India", posix: "IST-5:30", iana: ["Asia/Kolkata", "Asia/Calcutta"], std: -330, dst: false },
+  { label: "Bangladesh (UTC+6)", posix: "<+06>-6", iana: ["Asia/Dhaka"], std: -360, dst: false },
+  { label: "Bangkok / Jakarta (UTC+7)", posix: "<+07>-7", iana: ["Asia/Bangkok", "Asia/Jakarta", "Asia/Ho_Chi_Minh", "Asia/Saigon"], std: -420, dst: false },
+  { label: "China / Hong Kong / Taipei", posix: "CST-8", iana: ["Asia/Shanghai", "Asia/Hong_Kong", "Asia/Taipei", "Asia/Macau"], std: -480, dst: false },
+  { label: "Singapore / Perth (UTC+8)", posix: "<+08>-8", iana: ["Asia/Singapore", "Asia/Kuala_Lumpur", "Australia/Perth", "Asia/Manila"], std: -480, dst: false },
+  { label: "Japan / Korea", posix: "JST-9", iana: ["Asia/Tokyo", "Asia/Seoul"], std: -540, dst: false },
+  { label: "Darwin", posix: "ACST-9:30", iana: ["Australia/Darwin"], std: -570, dst: false },
+  { label: "Adelaide", posix: "ACST-9:30ACDT,M10.1.0,M4.1.0/3", iana: ["Australia/Adelaide"], std: -570, dst: true },
+  { label: "Brisbane", posix: "AEST-10", iana: ["Australia/Brisbane"], std: -600, dst: false },
+  { label: "Sydney / Melbourne", posix: "AEST-10AEDT,M10.1.0,M4.1.0/3", iana: ["Australia/Sydney", "Australia/Melbourne", "Australia/Canberra", "Australia/Hobart"], std: -600, dst: true },
+  { label: "New Zealand", posix: "NZST-12NZDT,M9.5.0,M4.1.0/3", iana: ["Pacific/Auckland"], std: -720, dst: true },
+];
+
+// A fixed-offset rule for a browser zone that is not in the table. Standard
+// time only: the camera cannot follow a daylight-saving rule it does not know.
+function fixedOffsetRule(stdMinutesWest) {
+  const sign = stdMinutesWest < 0 ? "-" : "";
+  const abs = Math.abs(stdMinutesWest);
+  const hours = Math.floor(abs / 60);
+  const minutes = abs % 60;
+  return `UTC${sign}${hours}${minutes ? `:${pad2(minutes)}` : ""}`;
+}
+
+function detectZone() {
+  let name = "";
+  try { name = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch { name = ""; }
+  const byName = ZONES.find((zone) => zone.iana.includes(name));
+  if (byName) return { posix: byName.posix, label: byName.label, exact: true };
+
+  const year = new Date().getFullYear();
+  const jan = new Date(year, 0, 1).getTimezoneOffset();
+  const jul = new Date(year, 6, 1).getTimezoneOffset();
+  const std = Math.max(jan, jul);
+  const dst = jan !== jul;
+  const byOffset = ZONES.find((zone) => zone.std === std && zone.dst === dst);
+  if (byOffset) return { posix: byOffset.posix, label: byOffset.label, exact: false };
+  return { posix: fixedOffsetRule(std), label: `UTC${std <= 0 ? "+" : "-"}${Math.abs(std) / 60}`, exact: false };
+}
+
+function zoneLabel(posix) {
+  const zone = ZONES.find((entry) => entry.posix === posix);
+  return zone ? `${zone.label} (${posix})` : (posix || "—");
+}
+
+function renderZoneSelect(current) {
+  const select = $("#tz-select");
+  if (select.dataset.current === current && select.options.length) return;
+  select.replaceChildren();
+  const known = ZONES.some((zone) => zone.posix === current);
+  if (!known && current) {
+    const option = document.createElement("option");
+    option.value = current;
+    option.textContent = `Custom: ${current}`;
+    select.append(option);
+  }
+  const seen = new Set();
+  for (const zone of ZONES) {
+    if (seen.has(zone.posix)) continue;  // one row per rule
+    seen.add(zone.posix);
+    const option = document.createElement("option");
+    option.value = zone.posix;
+    option.textContent = zone.label;
+    select.append(option);
+  }
+  select.value = current || "UTC0";
+  select.dataset.current = current;
+}
+
+async function postTimeZone(posix) {
+  await api("/api/time", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ tz: posix }),
+  });
+  await refreshStatus();
+}
+
+async function setMode(mode) {
+  await api("/api/mode", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ mode }),
+  });
+  await refreshStatus();
+}
+
+// The first visit sets the clock (while it is only a virtual date) and the time
+// zone (while it is still the UTC default). A zone chosen by hand is never
+// overridden.
+async function maybeSetTime() {
+  if (state.autoTimeTried || !state.status) return;
+  const needsClock = state.status.time_source === "virtual";
+  const needsZone = state.status.tz === "UTC0" && !localStorage.getItem("tzChosen");
+  if (!needsClock && !needsZone) return;
+  state.autoTimeTried = true;
+  try {
+    if (needsClock) {
+      await setTime();
+      toast("Clock and time zone set from this device");
+    } else {
+      const zone = detectZone();
+      if (zone.posix === "UTC0") return;
+      await postTimeZone(zone.posix);
+      toast(`Time zone set to ${zone.label}`);
+    }
+  } catch (error) {
+    console.warn(error);
+  }
+}
+
+async function setTime() {
+  const epoch = Math.floor(Date.now() / 1000);
+  await api("/api/time", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ epoch, tz: detectZone().posix }),
+  });
+  await refreshStatus();
+}
+
+// --------------------------------------------------------------- gallery
+
+async function replayGallery(reset) {
+  if (reset) {
+    state.items = [];
+    state.next = "";
+    state.total = 0;
+    $("#grid").replaceChildren();
+  }
+  const query = new URLSearchParams({ limit: "24" });
+  if (state.next) query.set("before", state.next);
+  try {
+    const page = await api(`/api/captures?${query}`);
+    state.items.push(...page.items);
+    state.next = page.next || "";
+    state.total = page.total || state.items.length;
+    renderGallery();
+  } catch (error) {
+    toast(`Could not load photos: ${error.message}`);
+  }
+}
+
+// Group key: the camera-local date plus the quest id (else the prompt, else
+// "free"), so one day's shots of the same quest form one stack. Items arrive
+// newest first, so days and groups come out ordered by their newest photo.
+function groupItems(items) {
+  const days = [];
+  const byDate = new Map();
+  for (const item of items) {
+    const parsed = parseCaptured(item.captured_at);
+    const date = parsed ? parsed.date : "";
+    const id = (item.quest_id || "").trim();
+    const prompt = (item.prompt || "").trim();
+    const kind = id ? `q:${id}` : prompt ? `p:${prompt}` : "free";
+    let day = byDate.get(date);
+    if (!day) {
+      day = { date, groups: [], byKey: new Map() };
+      byDate.set(date, day);
+      days.push(day);
+    }
+    const key = `${date}|${kind}`;
+    let group = day.byKey.get(key);
+    if (!group) {
+      group = { key, items: [] };
+      day.byKey.set(key, group);
+      day.groups.push(group);
+    }
+    group.items.push(item);
+  }
+  return days;
+}
+
+function dayLabel(date) {
+  if (!date) return "Undated";
+  const today = (state.status && state.status.date) || "";
+  const [y, m, d] = date.split("-").map(Number);
+  if (date === today) return "Today";
+  if (/^\d{4}-\d\d-\d\d$/.test(today)) {
+    const [ty, tm, td] = today.split("-").map(Number);
+    if (Date.UTC(ty, tm - 1, td) - Date.UTC(y, m - 1, d) === 86400000) return "Yesterday";
+  }
+  const sameYear = today.slice(0, 4) === date.slice(0, 4);
+  return new Date(y, m - 1, d).toLocaleDateString(undefined, {
+    weekday: "long", month: "long", day: "numeric", ...(sameYear ? {} : { year: "numeric" }),
+  });
+}
+
+function makeThumb(item) {
+  const button = el("button", "thumb");
+  button.dataset.id = item.id;
+  button.type = "button";
+  const image = el("img");
+  image.loading = "lazy";
+  image.src = item.url;
+  image.alt = questLabel(item);
+  const caption = el("div", "caption");
+  caption.append(
+    el("span", isFreeShot(item) ? "prompt free" : "prompt", questLabel(item)),
+    el("span", "when", capturedLabel(item)),
+  );
+  const questId = (item.quest_id || "").trim();
+  button.title = `${questId ? `Quest ${questId}: ` : ""}${questLabel(item)} · ${capturedLabel(item)}`;
+  button.append(image, caption);
+  button.addEventListener("click", () => openPhoto(item));
+  return button;
+}
+
+function toggleStack(key) {
+  if (!state.expanded.delete(key)) state.expanded.add(key);
+  state.fresh = key;
+  state.focusKey = key;
+  renderGallery();
+}
+
+function makeStack(group) {
+  const newest = group.items[0];
+  const count = group.items.length;
+  const label = questLabel(newest);
+  const free = isFreeShot(newest);
+  const open = state.expanded.has(group.key);
+  const toggle = el("button", "stack-toggle");
+  toggle.type = "button";
+  toggle.dataset.key = group.key;
+  toggle.dataset.count = String(count);
+  toggle.setAttribute("aria-expanded", String(open));
+  toggle.addEventListener("click", () => toggleStack(group.key));
+
+  if (!open) {
+    toggle.classList.add("stack-tile");
+    toggle.setAttribute("aria-label", `${label}, ${count} photos, expand`);
+    const image = el("img");
+    image.loading = "lazy";
+    image.src = newest.url;
+    image.alt = "";
+    const caption = el("div", "caption");
+    caption.append(
+      el("span", free ? "prompt free" : "prompt", label),
+      el("span", "when", capturedLabel(newest)),
+      el("i", "chev"),
+    );
+    const face = el("span", "face");
+    face.append(image, caption, el("span", "badge", String(count)));
+    toggle.append(el("span", "layer l2"), el("span", "layer l1"), face);
+    return toggle;
+  }
+
+  const text = el("span");
+  text.append(el("span", free ? "title free" : "title", label), el("span", "meta", `${count} photos`));
+  const hint = el("span", "hint", "Collapse");
+  hint.append(el("i", "chev"));
+  toggle.append(text, hint);
+  const grid = el("div", "grid");
+  for (const item of group.items) grid.append(makeThumb(item));
+  const wrap = el("div", state.fresh === group.key ? "stack-open fresh" : "stack-open");
+  wrap.append(toggle, grid);
+  return wrap;
+}
+
+function renderGallery() {
+  const grid = $("#grid");
+  const focusKey = state.focusKey;
+  grid.replaceChildren();
+  for (const day of groupItems(state.items)) {
+    const cells = el("div", "grid");
+    for (const group of day.groups) {
+      cells.append(group.items.length === 1 ? makeThumb(group.items[0]) : makeStack(group));
+    }
+    grid.append(el("h3", "day", dayLabel(day.date)), cells);
+  }
+  state.fresh = "";
+  state.focusKey = "";
+  if (focusKey) {
+    for (const node of grid.querySelectorAll(".stack-toggle")) {
+      if (node.dataset.key === focusKey) { node.focus(); break; }
+    }
+  }
+  $("#gallery-count").textContent = `${state.total} photo${state.total === 1 ? "" : "s"}`;
+  $("#gallery-empty").hidden = state.items.length > 0;
+  $("#btn-more").hidden = !state.next;
+}
+
+function openPhoto(item) {
+  state.current = item;
+  const questId = (item.quest_id || "").trim();
+  $("#lb-img").src = item.url;
+  $("#lb-img").alt = questLabel(item);
+  const free = isFreeShot(item);
+  $("#lb-quest").textContent = free ? "Free shot" : (questId ? `Quest ${questId}` : "Quest");
+  $("#lb-prompt").textContent = free ? "No prompt" : questLabel(item);
+  const when = capturedDetail(item);
+  $("#lb-meta").textContent = item.time_source === "virtual" ? `${when} · time estimated` : when;
+  $("#lb-download").href = item.url;
+  $("#lb-download").download = `${item.id}.jpg`;
+  $("#lightbox").classList.add("open");
+}
+
+function closePhoto() {
+  $("#lightbox").classList.remove("open");
+  $("#lb-img").removeAttribute("src");
+  state.current = null;
+}
+
+async function deleteCurrent() {
+  const item = state.current;
+  if (!item) return;
+  if (!confirm("Delete this photo from the camera?")) return;
+  try {
+    await api(`/api/captures/${encodeURIComponent(item.id)}`, { method: "DELETE" });
+    state.items = state.items.filter((entry) => entry.id !== item.id);
+    state.total = Math.max(0, state.total - 1);
+    closePhoto();
+    renderGallery();
+    await refreshStatus();
+    toast("Deleted");
+  } catch (error) {
+    toast(`Delete failed: ${error.message}`);
+  }
+}
+
+// ------------------------------------------------------------ zip export
+
+const crcTable = (() => {
+  const table = new Uint32Array(256);
+  for (let n = 0; n < 256; n += 1) {
+    let c = n;
+    for (let k = 0; k < 8; k += 1) {
+      c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    }
+    table[n] = c >>> 0;
+  }
+  return table;
+})();
+
+function crc32(bytesIn) {
+  let crc = 0xFFFFFFFF;
+  for (let i = 0; i < bytesIn.length; i += 1) {
+    crc = crcTable[(crc ^ bytesIn[i]) & 0xFF] ^ (crc >>> 8);
+  }
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+
+// Store-only ZIP: JPEGs are already compressed, so deflate would only cost CPU.
+function buildZip(files) {
+  const encoder = new TextEncoder();
+  const chunks = [];
+  const central = [];
+  let offset = 0;
+  const dosDate = ((2026 - 1980) << 9) | (1 << 5) | 1;
+
+  for (const file of files) {
+    const name = encoder.encode(file.name);
+    const crc = crc32(file.data);
+    const local = new Uint8Array(30 + name.length);
+    const localView = new DataView(local.buffer);
+    localView.setUint32(0, 0x04034b50, true);
+    localView.setUint16(4, 20, true);
+    localView.setUint16(6, 0, true);
+    localView.setUint16(8, 0, true);
+    localView.setUint16(10, 0, true);
+    localView.setUint16(12, dosDate, true);
+    localView.setUint32(14, crc, true);
+    localView.setUint32(18, file.data.length, true);
+    localView.setUint32(22, file.data.length, true);
+    localView.setUint16(26, name.length, true);
+    localView.setUint16(28, 0, true);
+    local.set(name, 30);
+    chunks.push(local, file.data);
+
+    const entry = new Uint8Array(46 + name.length);
+    const entryView = new DataView(entry.buffer);
+    entryView.setUint32(0, 0x02014b50, true);
+    entryView.setUint16(4, 20, true);
+    entryView.setUint16(6, 20, true);
+    entryView.setUint16(8, 0, true);
+    entryView.setUint16(10, 0, true);
+    entryView.setUint16(12, 0, true);
+    entryView.setUint16(14, dosDate, true);
+    entryView.setUint32(16, crc, true);
+    entryView.setUint32(20, file.data.length, true);
+    entryView.setUint32(24, file.data.length, true);
+    entryView.setUint16(28, name.length, true);
+    entryView.setUint32(42, offset, true);
+    entry.set(name, 46);
+    central.push(entry);
+
+    offset += local.length + file.data.length;
+  }
+
+  const centralSize = central.reduce((sum, entry) => sum + entry.length, 0);
+  const end = new Uint8Array(22);
+  const endView = new DataView(end.buffer);
+  endView.setUint32(0, 0x06054b50, true);
+  endView.setUint16(8, files.length, true);
+  endView.setUint16(10, files.length, true);
+  endView.setUint32(12, centralSize, true);
+  endView.setUint32(16, offset, true);
+
+  return new Blob([...chunks, ...central, end], { type: "application/zip" });
+}
+
+async function downloadAll() {
+  if (state.downloading) return;
+  state.downloading = true;
+  const button = $("#btn-download-all");
+  button.disabled = true;
+  try {
+    const items = [];
+    let before = "";
+    for (;;) {
+      const query = new URLSearchParams({ limit: "24" });
+      if (before) query.set("before", before);
+      const page = await api(`/api/captures?${query}`);
+      items.push(...page.items);
+      if (!page.next) break;
+      before = page.next;
+    }
+    if (items.length === 0) {
+      toast("No photos to download");
+      return;
+    }
+
+    const files = [];
+    for (let i = 0; i < items.length; i += 1) {
+      button.textContent = `Downloading ${i + 1}/${items.length}…`;
+      const response = await fetch(items[i].url);
+      if (!response.ok) throw new Error(`photo ${items[i].id}`);
+      files.push({
+        name: `${items[i].id}.jpg`,
+        data: new Uint8Array(await response.arrayBuffer()),
+      });
+    }
+
+    button.textContent = "Building zip…";
+    const blob = buildZip(files);
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "quest-camera.zip";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    toast(`Downloaded ${files.length} photos`);
+  } catch (error) {
+    toast(`Download failed: ${error.message}`);
+  } finally {
+    state.downloading = false;
+    button.disabled = false;
+    button.textContent = "Download all";
+  }
+}
+
+// ------------------------------------------------------------- networks
+
+async function refreshNetworks() {
+  try {
+    const data = await api("/api/networks");
+    kv($("#net-current"), [
+      ["Mode", data.mode],
+      ["Network", data.ssid || "—"],
+      ["Address", data.ip || "—"],
+      ["Failure", data.failure === "none" ? "—" : `${data.failure}${data.failure_ssid ? ` (${data.failure_ssid})` : ""}`],
+      ["Access point", data.ap_ssid],
+    ]);
+    renderNetworkList(data.nets || []);
+  } catch (error) {
+    toast(`Could not load networks: ${error.message}`);
+  }
+}
+
+function renderNetworkList(nets) {
+  const list = $("#net-list");
+  list.replaceChildren();
+  if (nets.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "No saved networks. The camera will open its access point.";
+    list.append(empty);
+    return;
+  }
+
+  nets.forEach((net, index) => {
+    const item = document.createElement("div");
+    item.className = "item";
+    const text = document.createElement("div");
+    const name = document.createElement("div");
+    name.className = "name";
+    name.textContent = net.ssid;
+    const sub = document.createElement("div");
+    sub.className = "sub";
+    sub.textContent = [
+      `priority ${net.prio + 1}`,
+      net.hidden ? "hidden" : null,
+      net.connected ? "connected" : null,
+    ].filter(Boolean).join(" · ");
+    text.append(name, sub);
+
+    const actions = document.createElement("div");
+    actions.className = "actions";
+    const up = document.createElement("button");
+    up.textContent = "↑";
+    up.disabled = index === 0;
+    up.addEventListener("click", () => {
+      const order = nets.map((entry) => entry.ssid);
+      [order[index - 1], order[index]] = [order[index], order[index - 1]];
+      reorder(order);
+    });
+    const down = document.createElement("button");
+    down.textContent = "↓";
+    down.disabled = index === nets.length - 1;
+    down.addEventListener("click", () => {
+      const order = nets.map((entry) => entry.ssid);
+      [order[index + 1], order[index]] = [order[index], order[index + 1]];
+      reorder(order);
+    });
+    const connect = document.createElement("button");
+    connect.textContent = "Connect";
+    connect.disabled = net.connected;
+    connect.addEventListener("click", () => connectNetwork(net.ssid));
+    const remove = document.createElement("button");
+    remove.className = "danger";
+    remove.textContent = "Remove";
+    remove.addEventListener("click", () => removeNetwork(net.ssid));
+    actions.append(up, down, connect, remove);
+
+    item.append(text, actions);
+    list.append(item);
+  });
+}
+
+async function reorder(order) {
+  try {
+    await api("/api/networks/reorder", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ order }),
+    });
+    await refreshNetworks();
+  } catch (error) {
+    toast(`Reorder failed: ${error.message}`);
+  }
+}
+
+async function removeNetwork(ssid) {
+  if (!confirm(`Forget "${ssid}"?`)) return;
+  try {
+    await api(`/api/networks?ssid=${encodeURIComponent(ssid)}`, { method: "DELETE" });
+    await refreshNetworks();
+  } catch (error) {
+    toast(`Remove failed: ${error.message}`);
+  }
+}
+
+async function connectNetwork(ssid) {
+  try {
+    await api("/api/networks/connect", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ssid }),
+    });
+    toast(`Trying ${ssid}…`);
+    setTimeout(refreshNetworks, 4000);
+  } catch (error) {
+    toast(`Connect failed: ${error.message}`);
+  }
+}
+
+async function scanNetworks() {
+  const button = $("#btn-scan");
+  button.disabled = true;
+  const original = button.textContent;
+  button.textContent = "Scanning…";
+  try {
+    const data = await api("/api/networks/scan");
+    const list = $("#scan-list");
+    list.replaceChildren();
+    for (const net of data.nets || []) {
+      const item = document.createElement("div");
+      item.className = "item";
+      const text = document.createElement("div");
+      const name = document.createElement("div");
+      name.className = "name";
+      name.textContent = net.ssid;
+      const sub = document.createElement("div");
+      sub.className = "sub";
+      sub.textContent = `${net.rssi} dBm · ${net.auth}${net.known ? " · saved" : ""}`;
+      text.append(name, sub);
+
+      const use = document.createElement("button");
+      use.textContent = "Use";
+      use.addEventListener("click", () => {
+        $("#net-ssid").value = net.ssid;
+        $("#net-pass").focus();
+        $("#net-ssid").scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+
+      item.append(text, use);
+      list.append(item);
+    }
+    if (!data.nets || data.nets.length === 0) {
+      list.append(el("div", "empty", "No networks found."));
+    }
+  } catch (error) {
+    toast(`Scan failed: ${error.message}`);
+  } finally {
+    button.disabled = false;
+    button.textContent = original;
+  }
+}
+
+async function saveNetwork(event) {
+  event.preventDefault();
+  const ssid = $("#net-ssid").value.trim();
+  if (!ssid) return;
+  try {
+    await api("/api/networks", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ssid,
+        pass: $("#net-pass").value,
+        hidden: $("#net-hidden").checked,
+      }),
+    });
+    $("#net-form").reset();
+    toast(`Saved ${ssid}`);
+    await refreshNetworks();
+  } catch (error) {
+    toast(`Save failed: ${error.message}`);
+  }
+}
+
+// ---------------------------------------------------------------- wiring
+
+for (const button of document.querySelectorAll("nav button")) {
+  button.addEventListener("click", () => setView(button.dataset.view));
+}
+for (const button of document.querySelectorAll("[data-goto]")) {
+  button.addEventListener("click", () => setView(button.dataset.goto));
+}
+$("#btn-refresh").addEventListener("click", refreshStatus);
+$("#btn-gallery-refresh").addEventListener("click", () => replayGallery(true));
+$("#btn-more").addEventListener("click", () => replayGallery(false));
+$("#btn-download-all").addEventListener("click", downloadAll);
+$("#btn-scan").addEventListener("click", scanNetworks);
+$("#net-form").addEventListener("submit", saveNetwork);
+$("#btn-set-time").addEventListener("click", async () => {
+  try {
+    await setTime();
+    toast("Clock updated");
+  } catch (error) {
+    toast(`Clock failed: ${error.message}`);
+  }
+});
+$("#btn-mode").addEventListener("click", async () => {
+  const next = state.status && state.status.capture_mode === "free" ? "quest" : "free";
+  try {
+    await setMode(next);
+    toast(next === "free" ? "Free shoot on" : "Back to today's quest");
+  } catch (error) {
+    toast(`Mode change failed: ${error.message}`);
+  }
+});
+$("#tz-select").addEventListener("change", async (event) => {
+  try {
+    localStorage.setItem("tzChosen", "1");
+    await postTimeZone(event.target.value);
+    toast("Time zone updated");
+  } catch (error) {
+    toast(`Time zone failed: ${error.message}`);
+    refreshStatus();
+  }
+});
+$("#btn-tz-detect").addEventListener("click", async () => {
+  const zone = detectZone();
+  try {
+    await postTimeZone(zone.posix);
+    toast(zone.exact ? `Time zone set to ${zone.label}` : `Time zone set to ${zone.label} (closest match)`);
+  } catch (error) {
+    toast(`Time zone failed: ${error.message}`);
+  }
+});
+$("#btn-rebuild").addEventListener("click", async () => {
+  try {
+    const result = await api("/api/index/rebuild", { method: "POST" });
+    toast(`Index rebuilt: ${result.count} photos`);
+    await refreshStatus();
+  } catch (error) {
+    toast(`Rebuild failed: ${error.message}`);
+  }
+});
+$("#upd-url").addEventListener("input", () => {
+  state.updateUrlDirty = true;
+});
+$("#upd-form").addEventListener("submit", saveUpdateUrl);
+$("#btn-upd-check").addEventListener("click", checkUpdateNow);
+$("#btn-upd-apply").addEventListener("click", applyUpdateNow);
+$("#lb-close").addEventListener("click", closePhoto);
+$("#lb-delete").addEventListener("click", deleteCurrent);
+$("#lightbox").addEventListener("click", (event) => {
+  if (event.target.id === "lightbox") closePhoto();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") closePhoto();
+});
+
+refreshStatus();
+setInterval(() => {
+  if (document.visibilityState === "visible" && !state.current) refreshStatus();
+}, 15000);
+</script>
+</body>
+</html>

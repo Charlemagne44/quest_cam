@@ -1,0 +1,86 @@
+solid OpenSCAD_Model
+  facet normal 0 0 1
+    outer loop
+      vertex -33.8 65 2.8
+      vertex 3.3999999999999986 57 2.8
+      vertex 3.3999999999999986 65 2.8
+    endloop
+  endfacet
+  facet normal 0 0 1
+    outer loop
+      vertex 3.3999999999999986 57 2.8
+      vertex -33.8 65 2.8
+      vertex -33.8 57 2.8
+    endloop
+  endfacet
+  facet normal 0 0 -1
+    outer loop
+      vertex -33.8 57 2.25
+      vertex 3.3999999999999986 65 2.25
+      vertex 3.3999999999999986 57 2.25
+    endloop
+  endfacet
+  facet normal 0 0 -1
+    outer loop
+      vertex 3.3999999999999986 65 2.25
+      vertex -33.8 57 2.25
+      vertex -33.8 65 2.25
+    endloop
+  endfacet
+  facet normal 0 -1 0
+    outer loop
+      vertex -33.8 57 2.25
+      vertex 3.3999999999999986 57 2.8
+      vertex -33.8 57 2.8
+    endloop
+  endfacet
+  facet normal 0 -1 0
+    outer loop
+      vertex 3.3999999999999986 57 2.8
+      vertex -33.8 57 2.25
+      vertex 3.3999999999999986 57 2.25
+    endloop
+  endfacet
+  facet normal 1 0 0
+    outer loop
+      vertex 3.3999999999999986 57 2.8
+      vertex 3.3999999999999986 65 2.25
+      vertex 3.3999999999999986 65 2.8
+    endloop
+  endfacet
+  facet normal 1 0 0
+    outer loop
+      vertex 3.3999999999999986 65 2.25
+      vertex 3.3999999999999986 57 2.8
+      vertex 3.3999999999999986 57 2.25
+    endloop
+  endfacet
+  facet normal 0 1 0
+    outer loop
+      vertex 3.3999999999999986 65 2.25
+      vertex -33.8 65 2.8
+      vertex 3.3999999999999986 65 2.8
+    endloop
+  endfacet
+  facet normal 0 1 0
+    outer loop
+      vertex -33.8 65 2.8
+      vertex 3.3999999999999986 65 2.25
+      vertex -33.8 65 2.25
+    endloop
+  endfacet
+  facet normal -1 0 0
+    outer loop
+      vertex -33.8 57 2.25
+      vertex -33.8 65 2.8
+      vertex -33.8 65 2.25
+    endloop
+  endfacet
+  facet normal -1 0 0
+    outer loop
+      vertex -33.8 65 2.8
+      vertex -33.8 57 2.25
+      vertex -33.8 57 2.8
+    endloop
+  endfacet
+endsolid OpenSCAD_Model

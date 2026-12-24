@@ -1,0 +1,33 @@
+Quest Camera Quick Start — Letter booklet proof
+=================================================
+
+File: quickstart-booklet-letter.pdf
+
+How to print
+------------
+1. Open the PDF.
+2. Print on US Letter, double-sided (duplex).
+3. Flip on the SHORT edge (important — sheets are landscape).
+4. Print all pages in order (4 sheets / 8 PDF pages).
+5. Stack the sheets, fold in half along the center guide.
+6. Staple on the fold (two staples). Page 1 is the cover.
+
+Result
+------
+A 16-page half-letter booklet (~5.5 × 8.5 in). The final product trim is
+A6 (105 × 148 mm); this proof is larger so it fills a folded Letter sheet
+and reads like a small electronics guide.
+
+CUPS example (this machine)
+---------------------------
+lp -d Brother_MFC_L3780CDW_series -o media=Letter -o sides=two-sided-short-edge \
+  docs/quickstart/proof/quickstart-booklet-letter.pdf
+
+Regenerate
+----------
+.venv/bin/python tools/render_quickstart_booklet.py
+
+Notes
+-----
+Pages are vector PDF (Chromium print) with embedded full-resolution images,
+then imposed onto Letter landscape. Preview and print should stay sharp.

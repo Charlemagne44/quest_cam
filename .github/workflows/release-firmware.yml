@@ -1,0 +1,215 @@
+name: Release firmware
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Firmware version without a leading v (e.g. 3.6)"
+        required: true
+        type: string
+      build:
+        description: "Optional monotonic build integer (defaults to MAJOR*10000 + MINOR*100 + PATCH)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Cache PlatformIO packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: platformio-${{ runner.os }}-${{ hashFiles('platformio.ini') }}
+
+      - name: Install PlatformIO
+        run: pip install platformio
+
+      - name: Parse version and compute BUILD
+        id: meta
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          DISPATCH_VERSION: ${{ github.event.inputs.version }}
+          DISPATCH_BUILD: ${{ github.event.inputs.build }}
+        run: |
+          set -euo pipefail
+
+          if [[ "${EVENT_NAME}" == "workflow_dispatch" ]]; then
+            RAW="${DISPATCH_VERSION}"
+          else
+            RAW="${REF_NAME}"
+          fi
+
+          VERSION="${RAW#v}"
+          if [[ ! "${VERSION}" =~ ^([0-9]+)\.([0-9]+)(\.([0-9]+))?$ ]]; then
+            echo "Invalid version '${RAW}'. Expected vX.Y or vX.Y.Z for tags, or X.Y / X.Y.Z for workflow_dispatch."
+            exit 1
+          fi
+
+          MAJOR="${BASH_REMATCH[1]}"
+          MINOR="${BASH_REMATCH[2]}"
+          PATCH="${BASH_REMATCH[4]:-0}"
+
+          if (( MINOR > 99 || PATCH > 99 )); then
+            echo "MINOR and PATCH must be 0-99 so BUILD = MAJOR*10000 + MINOR*100 + PATCH stays unique."
+            exit 1
+          fi
+
+          if [[ -n "${DISPATCH_BUILD}" ]]; then
+            if [[ ! "${DISPATCH_BUILD}" =~ ^[1-9][0-9]*$ ]]; then
+              echo "Optional build input must be a positive integer, got '${DISPATCH_BUILD}'."
+              exit 1
+            fi
+            BUILD="${DISPATCH_BUILD}"
+          else
+            BUILD=$((MAJOR * 10000 + MINOR * 100 + PATCH))
+          fi
+
+          if (( BUILD <= 35 )); then
+            echo "BUILD ${BUILD} must be > 35 so manifest.build > QC_FW_BUILD for cameras still on the current default."
+            exit 1
+          fi
+
+          TAG="v${VERSION}"
+          echo "VERSION=${VERSION}"
+          echo "BUILD=${BUILD}"
+          echo "TAG=${TAG}"
+          {
+            echo "version=${VERSION}"
+            echo "build=${BUILD}"
+            echo "tag=${TAG}"
+          } >> "${GITHUB_OUTPUT}"
+
+      - name: Build app-only firmware
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          BUILD: ${{ steps.meta.outputs.build }}
+        run: |
+          set -euo pipefail
+          # Quote the string macro so the compiled QC_FW_VERSION matches VERSION.
+          export PLATFORMIO_BUILD_FLAGS="-DQC_FW_VERSION=\\\"${VERSION}\\\" -DQC_FW_BUILD=${BUILD}"
+          pio run -e seeed_xiao_esp32s3
+
+      - name: Hash firmware.bin and write manifest.json
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          BUILD: ${{ steps.meta.outputs.build }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          FIRMWARE_BASE_URL: ${{ vars.FIRMWARE_BASE_URL }}
+        run: |
+          set -euo pipefail
+          BIN=".pio/build/seeed_xiao_esp32s3/firmware.bin"
+          if [[ ! -f "${BIN}" ]]; then
+            echo "Missing ${BIN}. OTA must publish the app-only image, never firmware.merged.bin."
+            exit 1
+          fi
+
+          SHA256="$(sha256sum "${BIN}" | awk '{print $1}')"
+          SIZE="$(stat -c%s "${BIN}")"
+          if [[ ! "${SHA256}" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "Expected a 64-char lowercase hex SHA-256, got '${SHA256}'."
+            exit 1
+          fi
+          if [[ ! "${SIZE}" =~ ^[1-9][0-9]*$ ]]; then
+            echo "firmware.bin size must be a positive integer, got '${SIZE}'."
+            exit 1
+          fi
+          export SHA256 SIZE
+
+          python3 - <<'PY'
+          import json
+          import os
+
+          version = os.environ["VERSION"]
+          tag = os.environ["TAG"]
+          base_url = os.environ.get("FIRMWARE_BASE_URL", "").strip().rstrip("/")
+          if base_url:
+              bin_url = f"{base_url}/v{version}/firmware.bin"
+          else:
+              repo = os.environ["GITHUB_REPOSITORY"]
+              bin_url = f"https://github.com/{repo}/releases/download/{tag}/firmware.bin"
+
+          manifest = {
+              "build": int(os.environ["BUILD"]),
+              "version": version,
+              "url": bin_url,
+              "sha256": os.environ["SHA256"],
+              "size": int(os.environ["SIZE"]),
+          }
+          with open("manifest.json", "w", encoding="utf-8") as fh:
+              json.dump(manifest, fh, indent=2)
+              fh.write("\n")
+          PY
+
+          echo "SHA256=${SHA256}"
+          echo "SIZE=${SIZE}"
+          echo "sha256=${SHA256}" >> "${GITHUB_OUTPUT}"
+          echo "size=${SIZE}" >> "${GITHUB_OUTPUT}"
+        id: artifact
+
+      - name: Upload firmware to configured OTA host
+        if: ${{ vars.FIRMWARE_UPLOAD_URL != '' }}
+        env:
+          FIRMWARE_UPLOAD_URL: ${{ vars.FIRMWARE_UPLOAD_URL }}
+          FIRMWARE_UPLOAD_TOKEN: ${{ secrets.FIRMWARE_UPLOAD_TOKEN }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          BUILD: ${{ steps.meta.outputs.build }}
+          SHA256: ${{ steps.artifact.outputs.sha256 }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${FIRMWARE_UPLOAD_TOKEN}" ]]; then
+            echo "FIRMWARE_UPLOAD_TOKEN is empty. Configure it in GitHub repository Actions secrets when FIRMWARE_UPLOAD_URL is set."
+            exit 1
+          fi
+          curl --fail-with-body -X POST "${FIRMWARE_UPLOAD_URL}" \
+            -H "Authorization: Bearer ${FIRMWARE_UPLOAD_TOKEN}" \
+            -F "version=${VERSION}" \
+            -F "build=${BUILD}" \
+            -F "sha256=${SHA256}" \
+            -F "firmware=@.pio/build/seeed_xiao_esp32s3/firmware.bin"
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          BUILD: ${{ steps.meta.outputs.build }}
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          set -euo pipefail
+          cp .pio/build/seeed_xiao_esp32s3/firmware.bin firmware.bin
+
+          SHOULD_RELEASE=0
+          if [[ "${EVENT_NAME}" == "push" ]]; then
+            SHOULD_RELEASE=1
+          elif git ls-remote --exit-code --tags origin "refs/tags/${TAG}" >/dev/null 2>&1; then
+            SHOULD_RELEASE=1
+          fi
+
+          if [[ "${SHOULD_RELEASE}" -eq 0 ]]; then
+            echo "Skipping GitHub Release: workflow_dispatch ran without existing tag ${TAG}."
+            exit 0
+          fi
+
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" firmware.bin manifest.json --clobber
+          else
+            gh release create "${TAG}" firmware.bin manifest.json \
+              --title "Quest Camera ${VERSION}" \
+              --notes "App-only OTA firmware ${VERSION} (build ${BUILD})."
+          fi

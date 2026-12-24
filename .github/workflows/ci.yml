@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Cache PlatformIO packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: platformio-${{ runner.os }}-${{ hashFiles('platformio.ini') }}
+
+      - name: Install PlatformIO
+        run: pip install platformio
+
+      - name: Build firmware
+        run: pio run
+
+      - name: Build LittleFS image
+        run: pio run -t buildfs
+
+      - name: Lint quest bank
+        run: python3 tools/quest_lint.py --strict
+
+      - name: Check web assets are current
+        run: python3 tools/build_web.py --check
+
+      - name: Build Wi-Fi bring-up sketch
+        run: pio run -e bringup_wifi
+
+      - name: Run host unit tests
+        run: pio test -e native
+
+  ui-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Cache pip
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: pip-${{ runner.os }}-${{ hashFiles('requirements-test.txt') }}
+
+      - name: Install test dependencies
+        run: pip install -r requirements-test.txt
+
+      - name: Install Chromium
+        run: python -m playwright install --with-deps chromium
+
+      - name: Run mock contract and browser tests
+        run: pytest tests/mock tests/ui -q --browser chromium

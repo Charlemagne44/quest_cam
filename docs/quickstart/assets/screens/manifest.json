@@ -1,0 +1,137 @@
+{
+  "scale": 8,
+  "screens": [
+    {
+      "name": "quest-q005",
+      "label": "QUEST q005",
+      "mode": "wrapped",
+      "line1": "Quest q005",
+      "line2": "The space between things",
+      "status": "locked",
+      "file": "quest-q005.png",
+      "width": 1024,
+      "height": 512
+    },
+    {
+      "name": "quest-q001",
+      "label": "QUEST q001",
+      "mode": "wrapped",
+      "line1": "Quest q001",
+      "line2": "Find a strong shadow",
+      "status": "locked",
+      "file": "quest-q001.png",
+      "width": 1024,
+      "height": 512
+    },
+    {
+      "name": "warming-up",
+      "label": "WARMING UP",
+      "mode": "status",
+      "line1": "Warming up...",
+      "line2": "q001",
+      "status": "locked",
+      "file": "warming-up.png",
+      "width": 1024,
+      "height": 512
+    },
+    {
+      "name": "capturing",
+      "label": "CAPTURING",
+      "mode": "status",
+      "line1": "Capturing...",
+      "line2": "q001",
+      "status": "locked",
+      "file": "capturing.png",
+      "width": 1024,
+      "height": 512
+    },
+    {
+      "name": "saved",
+      "label": "SAVED",
+      "mode": "status",
+      "line1": "Saved",
+      "line2": "q001",
+      "status": "locked",
+      "file": "saved.png",
+      "width": 1024,
+      "height": 512
+    },
+    {
+      "name": "saved-free",
+      "label": "SAVED / FREE",
+      "mode": "status",
+      "line1": "Saved",
+      "line2": "Free shot",
+      "status": "locked",
+      "file": "saved-free.png",
+      "width": 1024,
+      "height": 512
+    },
+    {
+      "name": "free-shoot",
+      "label": "FREE SHOOT",
+      "mode": "wrapped",
+      "line1": "Free shoot",
+      "line2": "No prompt. Hold the button for the quest.",
+      "status": "locked",
+      "file": "free-shoot.png",
+      "width": 1024,
+      "height": 512
+    },
+    {
+      "name": "wifi-connected",
+      "label": "WI-FI CONNECTED",
+      "mode": "status",
+      "line1": "Wi-Fi connected",
+      "line2": "192.168.1.42",
+      "status": "locked",
+      "file": "wifi-connected.png",
+      "width": 1024,
+      "height": 512
+    },
+    {
+      "name": "access-point",
+      "label": "ACCESS POINT",
+      "mode": "status",
+      "line1": "QuestCam-3C84",
+      "line2": "questcam3C84",
+      "status": "locked",
+      "file": "access-point.png",
+      "width": 1024,
+      "height": 512
+    },
+    {
+      "name": "no-sd-card",
+      "label": "NO SD CARD",
+      "mode": "status",
+      "line1": "No SD card",
+      "line2": "Insert & retry",
+      "status": "locked",
+      "file": "no-sd-card.png",
+      "width": 1024,
+      "height": 512
+    },
+    {
+      "name": "capture-failed",
+      "label": "CAPTURE FAILED",
+      "mode": "status",
+      "line1": "Capture failed",
+      "line2": "Try again",
+      "status": "locked",
+      "file": "capture-failed.png",
+      "width": 1024,
+      "height": 512
+    },
+    {
+      "name": "sleep",
+      "label": "SLEEP",
+      "mode": "blank",
+      "line1": "",
+      "line2": "",
+      "status": "locked",
+      "file": "sleep.png",
+      "width": 1024,
+      "height": 512
+    }
+  ]
+}

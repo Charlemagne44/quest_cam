@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Soldered harness, including Stage 4</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="canvas" style="width:1600px;height:1240px;">
+
+  <div style="position:absolute;left:64px;top:40px;width:1100px;">
+    <div class="eyebrow">Track B &#183; soldered prototype + Stage 4</div>
+    <h1>The harness that goes in the case</h1>
+    <div class="sub">Five wires for the OLED and shutter, then the battery, RTC, and two sense dividers. No switch in v1.</div>
+  </div>
+
+  <!-- illustration -->
+  <div class="card" style="position:absolute;left:40px;top:205px;width:1000px;height:1005px;">
+    <svg class="schematic" viewBox="0 0 1000 1005" width="1000" height="1005">
+      <text x="28" y="48" font-size="16" font-weight="700" fill="#0f172a">Wiring map &#183; not to scale</text>
+      <text x="28" y="71" font-size="12" fill="#64748b">D4/D5 run to both the OLED and the RTC. D1/D3 drop to the divider board.</text>
+      <text x="28" y="92" font-size="10.5" fill="#94a3b8">Power runs are labeled at the pins; the table lists every connection.</text>
+
+      <!-- board -->
+      <rect x="170" y="130" width="300" height="560" rx="22" fill="#1e293b"/>
+      <rect x="290" y="116" width="60" height="16" rx="5" fill="#94a3b8"/>
+      <text x="320" y="108" text-anchor="middle" font-size="10" fill="#64748b">USB-C</text>
+      <text x="320" y="175" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">XIAO ESP32-S3 Sense</text>
+
+      <!-- left labels -->
+      <g font-size="14" font-weight="700" text-anchor="end">
+        <text x="145" y="200" fill="#dc2626">3V3</text>
+        <text x="145" y="245" fill="#059669">GND</text>
+        <text x="145" y="290" fill="#b45309">5V</text>
+      </g>
+      <g font-size="9.5" text-anchor="end">
+        <text x="135" y="222" fill="#b91c1c">to OLED + RTC</text>
+        <text x="135" y="267" fill="#047857">to OLED + RTC + button</text>
+        <text x="135" y="312" fill="#b45309">to D3 divider</text>
+      </g>
+
+      <!-- right labels -->
+      <g font-size="14" font-weight="700">
+        <text x="495" y="200" fill="#ca8a04">D0</text>
+        <text x="495" y="250" fill="#0f766e">D1</text>
+        <text x="495" y="300" fill="#94a3b8">D2</text>
+        <text x="495" y="350" fill="#b45309">D3</text>
+        <text x="495" y="400" fill="#2563eb">D4</text>
+        <text x="495" y="450" fill="#7c3aed">D5</text>
+        <text x="495" y="500" fill="#c2410c">D6</text>
+      </g>
+
+      <!-- pads -->
+      <g>
+        <circle cx="190" cy="210" r="8" fill="#334155" stroke="#ef4444" stroke-width="3"/>
+        <circle cx="190" cy="255" r="8" fill="#334155" stroke="#10b981" stroke-width="3"/>
+        <circle cx="190" cy="300" r="8" fill="#334155" stroke="#f59e0b" stroke-width="3"/>
+        <circle cx="450" cy="210" r="8" fill="#334155" stroke="#eab308" stroke-width="3"/>
+        <circle cx="450" cy="260" r="8" fill="#334155" stroke="#14b8a6" stroke-width="3"/>
+        <circle cx="450" cy="310" r="8" fill="#334155" stroke="#64748b" stroke-width="2"/>
+        <circle cx="450" cy="360" r="8" fill="#334155" stroke="#f59e0b" stroke-width="3"/>
+        <circle cx="450" cy="410" r="8" fill="#334155" stroke="#3b82f6" stroke-width="3"/>
+        <circle cx="450" cy="460" r="8" fill="#334155" stroke="#a855f7" stroke-width="3"/>
+        <circle cx="450" cy="510" r="8" fill="#334155" stroke="#f97316" stroke-width="3"/>
+      </g>
+
+      <rect x="260" y="360" width="120" height="90" rx="6" fill="#d4a017" stroke="#a16207"/>
+      <text x="320" y="411" text-anchor="middle" font-size="12" font-weight="700" fill="#3b2f0a">B2B</text>
+
+      <!-- BAT pads -->
+      <rect x="240" y="684" width="20" height="10" rx="3" fill="#fbbf24"/>
+      <rect x="300" y="684" width="20" height="10" rx="3" fill="#fbbf24"/>
+      <text x="238" y="678" text-anchor="end" font-size="10.5" fill="#cbd5e1">BAT&#8722;</text>
+      <text x="322" y="678" font-size="10.5" fill="#cbd5e1">BAT+</text>
+
+      <!-- button -->
+      <rect x="560" y="160" width="150" height="110" rx="14" fill="#f8fafc" stroke="#cbd5e1"/>
+      <text x="635" y="198" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">6 mm shutter</text>
+      <text x="635" y="220" text-anchor="middle" font-size="11" fill="#64748b">D0 &#8594; GND</text>
+      <circle cx="560" cy="190" r="5" fill="#eab308"/>
+      <circle cx="710" cy="215" r="5" fill="#10b981"/>
+
+      <!-- OLED -->
+      <rect x="770" y="130" width="200" height="180" rx="14" fill="#f8fafc" stroke="#cbd5e1"/>
+      <text x="790" y="170" font-size="14" font-weight="700" fill="#0f172a">OLED 0.96&#8221;</text>
+      <text x="790" y="192" font-size="11" fill="#64748b">SSD1306 &#183; 0x3C</text>
+      <text x="790" y="216" font-size="11" fill="#64748b">VCC 3V3 &#183; GND</text>
+      <text x="790" y="240" font-size="11" fill="#64748b">SDA D4 &#183; SCL D5</text>
+      <g fill="#334155">
+        <circle cx="770" cy="165" r="4"/>
+        <circle cx="770" cy="195" r="4"/>
+        <circle cx="770" cy="250" r="4"/>
+        <circle cx="770" cy="285" r="4"/>
+      </g>
+
+      <!-- RTC -->
+      <rect x="770" y="400" width="200" height="180" rx="14" fill="#f8fafc" stroke="#cbd5e1"/>
+      <text x="790" y="440" font-size="14" font-weight="700" fill="#0f172a">RTC PCF8523</text>
+      <text x="790" y="462" font-size="11" fill="#64748b">0x68 (v1) &#183; 0x52 final</text>
+      <text x="790" y="486" font-size="11" fill="#64748b">VDD 3V3 &#183; GND</text>
+      <text x="790" y="510" font-size="11" fill="#64748b">VBAT &#8594; GND &#183; no cell</text>
+      <g fill="#334155">
+        <circle cx="770" cy="435" r="4"/>
+        <circle cx="770" cy="465" r="4"/>
+        <circle cx="770" cy="520" r="4"/>
+        <circle cx="770" cy="555" r="4"/>
+      </g>
+
+      <!-- divider board -->
+      <rect x="540" y="640" width="430" height="170" rx="14" fill="#ffffff" stroke="#cbd5e1"/>
+      <text x="562" y="672" font-size="14" font-weight="700" fill="#0f172a">Two sense dividers</text>
+      <text x="562" y="704" font-size="11.5" fill="#334155">BAT+ &#8594; 100k &#8594; D1 &#8594; 100k &#8594; GND &#183; 100 nF</text>
+      <text x="562" y="737" font-size="11.5" fill="#334155">5V &#8594; 100k &#8594; D3 &#8594; 100k &#8594; GND &#183; 100 nF</text>
+      <text x="562" y="774" font-size="10.5" fill="#64748b">D6 is reserved for the optional camera gate.</text>
+      <circle cx="600" cy="810" r="4" fill="#14b8a6"/>
+      <circle cx="640" cy="810" r="4" fill="#f59e0b"/>
+
+      <!-- battery -->
+      <rect x="60" y="800" width="300" height="130" rx="16" fill="#f8fafc" stroke="#cbd5e1"/>
+      <rect x="78" y="824" width="58" height="58" rx="7" fill="#e2e8f0" stroke="#94a3b8"/>
+      <text x="107" y="858" text-anchor="middle" font-size="12.5" font-weight="700" fill="#334155">3.7 V</text>
+      <text x="155" y="840" font-size="13" font-weight="700" fill="#0f172a">Protected LiPo</text>
+      <text x="155" y="862" font-size="11.5" fill="#475569">500&#8211;1000 mAh</text>
+      <text x="155" y="884" font-size="11.5" fill="#475569">JST-PH 2.0</text>
+      <text x="155" y="906" font-size="10.5" font-weight="600" fill="#b91c1c">BAT&#8722; nearest USB-C</text>
+
+      <!-- wires: D0 and button ground -->
+      <path d="M450,210 H560" fill="none" stroke="#eab308" stroke-width="3"/>
+      <path d="M710,215 H745 V195 H770" fill="none" stroke="#10b981" stroke-width="3"/>
+
+      <!-- D1/D3 drop to divider board -->
+      <path d="M450,260 H500 V835 H600 V810" fill="none" stroke="#14b8a6" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M450,360 H520 V855 H640 V810" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linejoin="round"/>
+
+      <!-- hops so the D4/D5 bus reads continuously -->
+      <g fill="#ffffff">
+        <circle cx="500" cy="410" r="5.5"/>
+        <circle cx="520" cy="410" r="5.5"/>
+        <circle cx="500" cy="460" r="5.5"/>
+        <circle cx="520" cy="460" r="5.5"/>
+      </g>
+
+      <!-- I2C bus -->
+      <path d="M450,410 H725 V250 H770 M725,520 H770" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M450,460 H735 V285 H770 M735,555 H770" fill="none" stroke="#7c3aed" stroke-width="2.5" stroke-linejoin="round"/>
+      <g fill="#2563eb">
+        <circle cx="725" cy="520" r="4"/>
+      </g>
+      <g fill="#7c3aed">
+        <circle cx="735" cy="555" r="4"/>
+      </g>
+
+      <!-- battery leads -->
+      <path d="M250,694 V800" fill="none" stroke="#dc2626" stroke-width="3"/>
+      <path d="M310,694 V800" fill="none" stroke="#111827" stroke-width="3"/>
+
+      <text x="28" y="960" font-size="11.5" fill="#64748b">No switch in v1 &#183; deep sleep is the off state &#183; RTC VBAT ties to GND (no coin cell).</text>
+    </svg>
+  </div>
+
+  <!-- run table -->
+  <div class="figcard card" style="position:absolute;left:1065px;top:205px;width:495px;height:595px;">
+    <h2>Harness runs</h2>
+    <div class="lead">One bus, one battery pair, two dividers.</div>
+
+    <div class="pinrow" style="grid-template-columns:16px 150px 20px 1fr;font-size:13.5px;padding:7px 0;"><span class="dot" style="background:#dc2626"></span><span class="from">OLED VCC</span><span class="arrow">&#8592;</span><span class="to"><b>3V3</b></span></div>
+    <div class="pinrow" style="grid-template-columns:16px 150px 20px 1fr;font-size:13.5px;padding:7px 0;"><span class="dot" style="background:#10b981"></span><span class="from">OLED GND</span><span class="arrow">&#8592;</span><span class="to"><b>GND</b></span></div>
+    <div class="pinrow" style="grid-template-columns:16px 150px 20px 1fr;font-size:13.5px;padding:7px 0;"><span class="dot" style="background:#eab308"></span><span class="from">Button leg 1</span><span class="arrow">&#8592;</span><span class="to"><b>D0</b></span></div>
+    <div class="pinrow" style="grid-template-columns:16px 150px 20px 1fr;font-size:13.5px;padding:7px 0;"><span class="dot" style="background:#10b981"></span><span class="from">Button leg 2</span><span class="arrow">&#8594;</span><span class="to"><b>OLED GND</b> <em>tap</em></span></div>
+    <div class="pinrow" style="grid-template-columns:16px 150px 20px 1fr;font-size:13.5px;padding:7px 0;"><span class="dot" style="background:#2563eb"></span><span class="from">OLED + RTC SDA</span><span class="arrow">&#8592;</span><span class="to"><b>D4</b></span></div>
+    <div class="pinrow" style="grid-template-columns:16px 150px 20px 1fr;font-size:13.5px;padding:7px 0;"><span class="dot" style="background:#7c3aed"></span><span class="from">OLED + RTC SCL</span><span class="arrow">&#8592;</span><span class="to"><b>D5</b></span></div>
+    <div class="pinrow" style="grid-template-columns:16px 150px 20px 1fr;font-size:13.5px;padding:7px 0;"><span class="dot" style="background:#dc2626"></span><span class="from">RTC VDD</span><span class="arrow">&#8592;</span><span class="to"><b>3V3</b> <em>100 nF</em></span></div>
+    <div class="pinrow" style="grid-template-columns:16px 150px 20px 1fr;font-size:13.5px;padding:7px 0;"><span class="dot" style="background:#10b981"></span><span class="from">RTC GND + VBAT</span><span class="arrow">&#8592;</span><span class="to"><b>GND</b></span></div>
+    <div class="pinrow" style="grid-template-columns:16px 150px 20px 1fr;font-size:13.5px;padding:7px 0;"><span class="dot" style="background:#dc2626"></span><span class="from">Battery</span><span class="arrow">&#8594;</span><span class="to"><b>BAT+ / BAT&#8722;</b></span></div>
+    <div class="pinrow" style="grid-template-columns:16px 150px 20px 1fr;font-size:13.5px;padding:7px 0;"><span class="dot" style="background:#14b8a6"></span><span class="from">Divider 1</span><span class="arrow">&#8594;</span><span class="to"><b>D1</b> <em>BAT+</em></span></div>
+    <div class="pinrow" style="grid-template-columns:16px 150px 20px 1fr;font-size:13.5px;padding:7px 0;"><span class="dot" style="background:#f59e0b"></span><span class="from">Divider 2</span><span class="arrow">&#8594;</span><span class="to"><b>D3</b> <em>5V</em></span></div>
+    <div class="pinrow" style="grid-template-columns:16px 150px 20px 1fr;font-size:13.5px;padding:7px 0;"><span class="dot" style="background:#f97316"></span><span class="from">Camera gate</span><span class="arrow">&#8594;</span><span class="to"><b>D6</b> <em>optional</em></span></div>
+
+    <div class="smallnote" style="margin-top:14px;padding-top:12px;border-top:1px solid #e2e8f0;">
+      <b>Wire colors:</b> 3V3 red &#183; GND black &#183; SDA blue &#183; SCL purple &#183; D0 yellow &#183; D1 teal &#183; D3 amber &#183; D6 orange.
+    </div>
+  </div>
+
+  <!-- notes -->
+  <div class="side" style="left:1065px;top:825px;width:495px;">
+    <div class="note" style="padding:13px 16px;margin-bottom:10px;">
+      <h3 style="font-size:14.5px;">Measure before the battery goes in</h3>
+      <p style="font-size:12.5px;">BAT&#8722; is the pad nearest USB-C. There is no reverse-polarity protection; check the pigtail with a meter first.</p>
+    </div>
+    <div class="note" style="padding:13px 16px;margin-bottom:10px;">
+      <h3 style="font-size:14.5px;">The RTC has no backup cell</h3>
+      <p style="font-size:12.5px;">VBAT ties to GND. It keeps time only while 3V3 is alive in deep sleep; a fully drained battery resets it.</p>
+    </div>
+    <div class="note" style="padding:13px 16px;margin-bottom:10px;">
+      <h3 style="font-size:14.5px;">No switch, no coin cell</h3>
+      <p style="font-size:12.5px;">Leave the case blank and the RTC holder empty. Adding a switch later requires a 0.1 F supercap or CR1220.</p>
+    </div>
+    <div class="rule" style="padding:13px 16px;">
+      <strong>Strain relief first.</strong> Hot-glue or zip-tie the harness at the header; leave a 2&#8211;3 cm service loop before the case closes.
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

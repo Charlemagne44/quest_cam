@@ -1,0 +1,6 @@
+pytest>=8,<9
+pytest-timeout>=2.3,<3
+requests>=2.31,<3
+pyserial>=3.5,<4
+pytest-playwright>=0.5,<1
+playwright>=1.45,<2

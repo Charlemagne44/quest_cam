@@ -10,8 +10,8 @@ web gallery and settings UI directly over Wi-Fi, and pulling the FAT32 card
 gives you plain files readable anywhere.
 
 <p align="center">
-  <img src="cad/renders/v6/final/hero-front34.png" alt="Quest Camera Case v6 front three-quarter render" width="48%" />
-  <img src="docs/quickstart/assets/renders/back34-lit.png" alt="Quest Camera Case v6 rear view with lit OLED" width="48%" />
+  <img src="docs/photos/assembled-front.jpg" alt="Assembled Quest Camera, front view with lens, shutter, and USB-C" width="48%" />
+  <img src="docs/photos/assembled-back.jpg" alt="Assembled Quest Camera, rear view with OLED showing a daily quest" width="48%" />
 </p>
 
 ## How it works
@@ -41,6 +41,11 @@ gives you plain files readable anywhere.
 </p>
 
 ## Hardware summary
+
+<p align="center">
+  <img src="cad/renders/v6/final/hero-front34.png" alt="Quest Camera Case v6 front three-quarter render" width="48%" />
+  <img src="docs/quickstart/assets/renders/back34-lit.png" alt="Quest Camera Case v6 rear view with lit OLED" width="48%" />
+</p>
 
 | Component | Part |
 |---|---|

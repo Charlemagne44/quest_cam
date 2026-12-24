@@ -188,24 +188,31 @@ def compose(plates: dict[str, Image.Image]) -> Image.Image:
         cells[key] = image.resize(size, Image.LANCZOS)
 
     gap_x = 40
-    gap_y = 48
-    label_h = 40
-    margin = 64
+    gap_y = 44
+    label_gap = 34
+    header_h = 84
+    margin = 60
     row_h = target_h
     col_w = max(cells["desktop-light"].width, cells["desktop-dark"].width)
     phone_w = max(cells["phone-light"].width, cells["phone-dark"].width)
+
+    row1_label_y = margin + header_h
+    row1_y = row1_label_y + label_gap
+    row2_label_y = row1_y + row_h + gap_y
+    row2_y = row2_label_y + label_gap
+
     width = margin * 2 + col_w + gap_x + phone_w
-    height = margin + label_h + row_h + gap_y + label_h + row_h + margin
+    height = row2_y + row_h + margin
 
     canvas = Image.new("RGB", (width, height), PAPER)
     draw = ImageDraw.Draw(canvas)
-    sans = _font("IBMPlexSans-SemiBold.ttf", 28)
+    sans = _font("IBMPlexSans-SemiBold.ttf", 30)
     mono = _font("IBMPlexMono-Regular.ttf", 22)
 
-    draw.text((margin, margin - 12), "GALLERY", font=sans, fill=INK)
-    draw.line((margin, margin + 24, margin + 120, margin + 24), fill=COPPER, width=3)
+    draw.text((margin, margin), "GALLERY", font=sans, fill=INK)
+    draw.line((margin, margin + 40, margin + 130, margin + 40), fill=COPPER, width=3)
     draw.text(
-        (width - margin, margin),
+        (width - margin, margin + 6),
         "desktop · phone  ·  light · dark",
         font=mono,
         fill=MUTED,
@@ -213,25 +220,15 @@ def compose(plates: dict[str, Image.Image]) -> Image.Image:
     )
 
     layout = [
-        ("desktop-light", margin, margin + label_h, "Desktop · light"),
-        ("phone-light", margin + col_w + gap_x, margin + label_h, "Phone · light"),
-        (
-            "desktop-dark",
-            margin,
-            margin + label_h + row_h + gap_y + label_h - 8,
-            "Desktop · dark",
-        ),
-        (
-            "phone-dark",
-            margin + col_w + gap_x,
-            margin + label_h + row_h + gap_y + label_h - 8,
-            "Phone · dark",
-        ),
+        ("desktop-light", margin, row1_label_y, row1_y, "Desktop · light"),
+        ("phone-light", margin + col_w + gap_x, row1_label_y, row1_y, "Phone · light"),
+        ("desktop-dark", margin, row2_label_y, row2_y, "Desktop · dark"),
+        ("phone-dark", margin + col_w + gap_x, row2_label_y, row2_y, "Phone · dark"),
     ]
-    for key, x, y, label in layout:
+    for key, x, label_y, y, label in layout:
         cell = cells[key]
         ox = x if "desktop" in key else x + max(0, (phone_w - cell.width) // 2)
-        draw.text((ox, y - 28), label, font=mono, fill=MUTED)
+        draw.text((ox, label_y), label, font=mono, fill=MUTED)
         _round_paste(canvas, cell, (ox, y), radius=16)
         draw.rounded_rectangle(
             (ox, y, ox + cell.width - 1, y + cell.height - 1),

@@ -19,8 +19,8 @@ You need a USB-C cable. If it is not in the box. It is required for charging and
 ## Setup
 
 1. Connect the camera to USB-C power.
-2. Join `QuestCam-XXXX`. The password (`questcamXXXX`) appears on the screen for 6 s. It is `questcam` followed by the four characters after `QuestCam-`.
-3. Open `http://192.168.4.1/`.
+2. Join `QuestCam-XXXX`. The network name and password (`questcamXXXX`) appear beside a QR code on the screen for 15 s. The password is `questcam` followed by the four characters after `QuestCam-`.
+3. Scan the QR code or open `http://192.168.4.1/`.
 4. Set the time zone.
 5. Unplug the camera.
 6. Press the shutter to wake the camera when the screen is off.

@@ -122,8 +122,10 @@ These need hands, not assertions:
    the LittleFS image (or flash a filesystem built without it). `GET /` should
    return the compiled recovery page (`src/web/recovery_page.h`).
 3. **Access-point fallback.** `NET CLEAR` on serial, reboot, join
-   `QuestCam-XXXX` with the OLED password, and open `http://192.168.4.1/`.
-   Check that the OS captive portal opens the page.
+   `QuestCam-XXXX` with the OLED password (or scan the OLED QR), and open
+   `http://192.168.4.1/`. Check that the OS captive portal opens the page.
+   To test AP mode without erasing saved profiles, run `NET AP`; `NET RETRY`
+   drops the AP and reconnects to the stored networks.
 4. **Wrong Wi-Fi password.** Add a profile with a typo. Confirm the page reports
    the failure and does not keep retrying it for 25 seconds.
 5. **Slow/full card.** Fill the card or raise the SD clock; confirm gallery
@@ -136,7 +138,12 @@ These need hands, not assertions:
 Automation cannot prove these:
 
 - Join the AP from a real iPhone and a real Android phone, using the OLED
-  password and the captive portal.
+  password and QR code, and confirm the captive portal opens.
+- Booting with a saved network in range should leave the quest visible (no
+  startup QR). Type `QR` on serial: scan the OLED QR code with iOS and Android,
+  confirm it opens `http://<ip>/`, and that it disappears after 10 seconds (or
+  after a capture). In AP mode, confirm the QR and credentials stay readable
+  for 15 seconds and `QR` on serial re-displays the current connection screen.
 - `questcam.local` on Apple/Windows; use the IP on Android if `.local` does not
   resolve.
 - Client isolation: confirm phone and camera can actually talk on the home SSID.

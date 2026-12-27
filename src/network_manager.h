@@ -76,6 +76,9 @@ class QuestNetworkManager {
   // flushed before the access point (if any) goes away.
   bool connectTo(const char* ssid);
   bool retryNow();
+  // Opens the SoftAP immediately without touching saved profiles. Use
+  // retryNow() (serial `NET RETRY`) to leave it and scan saved networks again.
+  bool forceAccessPoint();
 
   // Blocking scan (2-3 s) used by /api/networks/scan. Works in AP mode by
   // keeping the access point up in AP+STA while it scans.

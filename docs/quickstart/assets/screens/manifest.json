@@ -80,25 +80,27 @@
     },
     {
       "name": "wifi-connected",
-      "label": "WI-FI CONNECTED",
-      "mode": "status",
-      "line1": "Wi-Fi connected",
+      "label": "WI-FI QR",
+      "mode": "qr",
+      "line1": "Wi-Fi QR",
       "line2": "192.168.1.42",
       "status": "locked",
       "file": "wifi-connected.png",
       "width": 1024,
-      "height": 512
+      "height": 512,
+      "payload": "http://192.168.1.42/"
     },
     {
       "name": "access-point",
-      "label": "ACCESS POINT",
-      "mode": "status",
+      "label": "ACCESS POINT QR",
+      "mode": "qr-caption",
       "line1": "QuestCam-3C84",
       "line2": "questcam3C84",
       "status": "locked",
       "file": "access-point.png",
       "width": 1024,
-      "height": 512
+      "height": 512,
+      "payload": "http://192.168.4.1/"
     },
     {
       "name": "no-sd-card",

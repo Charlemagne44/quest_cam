@@ -82,15 +82,20 @@ pio device monitor      # 115200 baud serial console
 ## First connection & web UI
 
 1. **Access point fallback (no saved networks):** On first boot, the camera
-   opens `QuestCam-XXXX` and displays the WPA2 password on the OLED. Join it and
-   open `http://192.168.4.1/` to scan for and add your 2.4 GHz network.
+   opens `QuestCam-XXXX` and shows a QR code for `http://192.168.4.1/` on the
+   OLED for 15 seconds, with the network name and WPA2 password beside it. Join
+   the access point, then scan the QR code or open `http://192.168.4.1/` to scan
+   for and add your 2.4 GHz network.
 2. **Serial provisioning:**
    ```text
    NET ADD MyNetwork|my-passphrase
    NET RETRY
    ```
-3. **Home / hotspot mode:** Once online, open `http://questcam.local/` (Apple
-   and Windows) or the IP displayed on the OLED / in `STATUS`.
+3. **Home / hotspot mode:** When the camera joins a saved network at startup it
+   leaves the quest on screen; type `QR` on serial to show a QR code for
+   `http://<ip>/` for 10 seconds. Later connection changes also show the QR
+   automatically. Open `http://questcam.local/` (Apple and Windows) or the IP
+   from `STATUS` instead if you prefer.
 
 On first visit, the browser sends the current clock and POSIX time zone rule
 (for example `EST5EDT,M3.2.0,M11.1.0`) to the camera so daily quests roll over
@@ -116,6 +121,8 @@ See [docs/sd_layout.md](docs/sd_layout.md) for the exact schemas.
 | `NET` / `NET LIST` / `NET SCAN` | Inspect Wi-Fi status, saved profiles, or nearby APs |
 | `NET ADD ssid\|pass` / `NET DEL ssid` | Save or forget a Wi-Fi profile |
 | `NET RETRY` / `NET CLEAR` | Reconnect now, or clear all profiles (opens AP) |
+| `NET AP` | Open the AP now without deleting saved profiles (`NET RETRY` returns) |
+| `QR` | Re-display the current connection QR on the OLED |
 | `INDEX REBUILD` | Rebuild `/captures/index.jsonl` from sidecars |
 | `ORIENT` / `ORIENT 0-3` | Show or override camera `vflip`/`hmirror` bits live |
 | `SLEEP` / `SLEEP ON\|OFF\|<sec>` | Enter deep sleep now, or configure idle auto-sleep |

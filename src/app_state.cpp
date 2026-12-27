@@ -140,6 +140,23 @@ void AppState::notify(const char* line1, const char* line2, uint32_t holdMs) {
   noticeHoldMs_ = holdMs == 0 ? kDefaultNoticeMs : holdMs;
 }
 
+bool AppState::notifyQr(const char* payload, const char* caption,
+                        uint32_t holdMs) {
+  if (phase_ == AppPhase::Capturing || phase_ == AppPhase::Updating) {
+    return false;  // never interrupt a capture or OTA transfer
+  }
+  if (payload == nullptr || payload[0] == '\0') {
+    return false;
+  }
+  if (display_ != nullptr && !display_->showQr(payload, caption)) {
+    return false;
+  }
+  phase_ = AppPhase::Status;
+  noticeAtMs_ = millis();
+  noticeHoldMs_ = holdMs == 0 ? kDefaultNoticeMs : holdMs;
+  return true;
+}
+
 void AppState::beginUpdating() {
   phase_ = AppPhase::Updating;
 }

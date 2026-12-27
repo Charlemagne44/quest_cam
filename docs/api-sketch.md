@@ -5,8 +5,9 @@ Implemented by `src/device_api.cpp` and used by the onboard page in
 replaces the old "future Wi-Fi sync" sketch: the device is the source of truth
 and photos stay on the card.
 
-Base URL: `http://questcam.local/`, the DHCP address shown on the OLED, or
-`http://192.168.4.1/` in access-point mode.
+Base URL: `http://questcam.local/`, the DHCP address encoded in the OLED QR
+(also printed by serial `STATUS`), or `http://192.168.4.1/` in access-point
+mode.
 
 ## `GET /api/status`
 

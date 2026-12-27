@@ -16,8 +16,8 @@ assets: []
 |---|---|
 | The screen is blank. | Press the shutter to wake the camera. If it stays blank, connect USB-C to charge. |
 | Your phone says the network has no internet. | Stay connected. It is the camera. |
-| The `QuestCam-XXXX` password disappeared. | Enter `questcam` followed by the four characters after `QuestCam-`. |
-| `questcam.local` does not open. | Use the IP shown on the screen, or `http://192.168.4.1/` when joined to `QuestCam-XXXX`. On Android, use the IP address. |
+| The `QuestCam-XXXX` password disappeared. | Enter `questcam` followed by the four characters after `QuestCam-`, or type `QR` on serial to show the connection screen again. |
+| `questcam.local` does not open. | Type `QR` on serial and scan the connection QR code, use the IP from serial `STATUS`, or `http://192.168.4.1/` when joined to `QuestCam-XXXX`. On Android, scan the QR code. |
 | The web page stopped loading. | The camera went to sleep after five minutes idle. Press the shutter to wake it. |
 | The date or quest is wrong. | Wake the camera on Wi-Fi, or open the web page and set the time zone. |
 | Photos are dark. | There is no flash. Use daylight. |

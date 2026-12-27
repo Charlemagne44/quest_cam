@@ -1,6 +1,7 @@
 #include "network_manager.h"
 
 #include <ESPmDNS.h>
+#include <esp_mac.h>
 #include <esp_wifi.h>
 
 #include <stdio.h>
@@ -68,8 +69,12 @@ bool QuestNetworkManager::begin(NetStore* store) {
   WiFi.setHostname(QC_HOSTNAME);
   esp_wifi_set_country_code(QC_WIFI_COUNTRY, true);
 
+  // Read the eFuse MAC directly: WiFi.macAddress() can return all zeros this
+  // early in begin() before the radio has started, which yielded QuestCam-0000.
   uint8_t mac[6] = {0};
-  WiFi.macAddress(mac);
+  if (esp_read_mac(mac, ESP_MAC_WIFI_STA) != ESP_OK) {
+    WiFi.macAddress(mac);
+  }
   snprintf(apSsid_, sizeof(apSsid_), "%s-%02X%02X", QC_AP_PREFIX, mac[4], mac[5]);
   snprintf(apPassword_, sizeof(apPassword_), "%s%04X", QC_AP_PASSWORD_PREFIX,
            static_cast<unsigned>((mac[4] << 8) | mac[5]));
@@ -533,6 +538,14 @@ bool QuestNetworkManager::retryNow() {
   stopAccessPoint();
   startScan();
   return true;
+}
+
+bool QuestNetworkManager::forceAccessPoint() {
+  pendingConnect_ = false;
+  scanPending_ = false;
+  ntpPending_ = false;
+  startAccessPoint();
+  return status_.apActive;
 }
 
 size_t QuestNetworkManager::scanNow(questcam::VisibleNetwork* out, size_t max) {

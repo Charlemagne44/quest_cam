@@ -44,6 +44,10 @@ class AppState {
   // Shows a two-line message for holdMs, then returns to the quest.
   void notify(const char* line1, const char* line2, uint32_t holdMs);
 
+  // Shows a connection QR (optionally with caption text) for holdMs, then
+  // returns to the quest. Ignored while capturing or updating.
+  bool notifyQr(const char* payload, const char* caption, uint32_t holdMs);
+
   // Holds the OLED on an OTA screen until endUpdating() or a later notify.
   void beginUpdating();
   void endUpdating();

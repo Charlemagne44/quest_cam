@@ -112,7 +112,7 @@ mode is the emergency fallback, never the default. That is what removes the
 
 | Where you are | Camera's role | Phone's action | Switch networks? |
 |---|---|---|---|
-| Home | STA on the house network | Open `http://questcam.local` or the IP on the OLED | **No** |
+| Home | STA on the house network | Scan the OLED QR or open `http://questcam.local` | **No** |
 | Away, phone in pocket | STA on the phone's hotspot | Enable hotspot, open the camera URL | **No** |
 | No network at all | SoftAP | Join `QuestCam-XXXX` | Yes — last resort |
 | Another city | STA at home + VPN, or a relay | VPN in, or open the hosted page | No — needs infrastructure |
@@ -123,10 +123,14 @@ Details that decide whether this actually works:
   once. Three ways in, best first: BLE via `WiFiProv` (no switch, needs an app),
   USB serial from a laptop (no switch, needs a cable), AP setup page (one
   switch, no extra software). After that the camera remembers the network in NVS.
-- **Put a QR code on the OLED.** 128×64 fits a 21×21 module QR at 2 px/module
-  (~48 px). Encode `http://<ip>` so opening the page is a scan, or the standard
-  `WIFI:T:WPA;S:<ssid>;P:<pass>;;` payload for the AP fallback. This is the
-  cheapest UX win in the whole project.
+- **QR code on the OLED (implemented).** A version 2 (25×25) QR at 2 px/module
+  (50×50 px) fits on the 128×64 panel. A normal startup connection to a saved
+  network leaves the quest on screen; later online transitions show a QR for
+  `http://<ip>/` for 10 seconds. In AP fallback it shows a QR for
+  `http://192.168.4.1/` for 15 seconds beside the network name and password;
+  the full `WIFI:T:WPA;S:<ssid>;P:<pass>;;` payload needs a larger version, so
+  the URL QR plus credentials is the reliable path on this display. Serial `QR`
+  re-shows the current connection QR.
 - **mDNS is not universal.** `questcam.local` resolves on Apple platforms and
   Windows; many Android browsers do not resolve `.local` at all. Print the IP on
   the OLED, and use a DHCP reservation (or a static IP) so it stops moving.

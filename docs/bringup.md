@@ -151,11 +151,11 @@ pio device monitor
 
 1. `STATUS` should report `sd=OK` and `camera=OK`.
 2. On first boot with no saved Wi-Fi profiles, the camera opens
-   `QuestCam-XXXX` (password printed on the OLED). Join it and open
+   `QuestCam-XXXX` (password and QR shown on the OLED). Join it and open
    `http://192.168.4.1/`, or provision over serial with `NET ADD ssid|pass` and
    `NET RETRY`.
-3. Once connected to a home 2.4 GHz network, open `http://questcam.local/` or
-   the IP shown on the OLED.
+3. Once connected to a home 2.4 GHz network, scan the OLED QR code, open
+   `http://questcam.local/`, or use the IP from `STATUS`.
 
 ---
 

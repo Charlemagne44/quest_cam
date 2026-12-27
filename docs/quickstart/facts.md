@@ -245,8 +245,8 @@ a title, keep prompts to five lines or fewer.
 | No SD card | `No SD card` | `Insert & retry` | `locked` |
 | Capture failed | `Capture failed` | `Try again` | `locked` |
 | Free shoot | `Free shoot` | `No prompt. Hold the button for the quest.` | `locked` |
-| Wi-Fi connected | `Wi-Fi connected` | IP address (2.5 s notice) | `locked` |
-| Access point | `QuestCam-XXXX` | `questcamXXXX` (6 s notice) | `locked` |
+| Wi-Fi QR | QR for `http://<ip>/` | Centered on white (10 s; serial `QR` or later reconnect) | `locked` |
+| Access point QR | QR for `http://192.168.4.1/` | `SSID` / `QuestCam-XXXX`, `Pass` / `questcamXXXX` beside it (15 s notice) | `locked` |
 | Sleep | Display off | — | `locked` |
 
 `Warming up...` appears only if the shutter is pressed before the camera has
@@ -254,10 +254,13 @@ finished warming after wake or boot. `Saved` holds for two seconds, then the
 quest returns. A shutter press during `Warming up...`, `Capturing...`, or
 `Saved` is ignored.
 
-When the camera connects to a saved Wi-Fi network, `Wi-Fi connected` and the IP
-address appear for 2.5 seconds. When the camera opens its access point,
-`QuestCam-XXXX` and `questcamXXXX` appear for 6 seconds; the password is always
-`questcam` followed by the same four hex characters as the network name.
+When the camera joins a saved Wi-Fi network at startup, the quest stays on
+screen. Serial `QR` (or a later connection transition) shows a dark-on-light QR
+code for `http://<ip>/` for 10 seconds. When the camera opens its access point, a
+QR code for `http://192.168.4.1/` appears for 15 seconds with `QuestCam-XXXX`
+and `questcamXXXX` beside it; the password is always `questcam` followed by the
+same four hex characters as the network name. Serial `QR` re-displays the
+current connection QR.
 
 ### Screen art rules
 
@@ -314,7 +317,7 @@ JSON; no proprietary catalog is required.
 | Item | Detail | Status |
 |---|---|---|
 | Hostname | `http://questcam.local/` | `locked` |
-| Address fallback | IP shown on the OLED | `locked` |
+| Address fallback | IP encoded in the OLED connection QR (and serial `STATUS`) | `locked` |
 | Access-point URL | `http://192.168.4.1/` | `locked` |
 | Tabs | Quest, Gallery, Wi-Fi, Settings | `locked` |
 | Gallery | Thumbnails with prompt and time; delete; download-all ZIP; lightbox | `locked` |
@@ -328,16 +331,18 @@ JSON; no proprietary catalog is required.
 First-run and connection notes:
 
 - With saved networks, the camera scans all channels and joins the strongest
-  matching access point. When connected, `Wi-Fi connected` and its IP address
-  appear on the OLED for 2.5 seconds.
+  matching access point. On a normal startup it leaves the quest on screen;
+  type `QR` on serial (or wait for a later reconnect) to show a QR code for
+  `http://<ip>/` for 10 seconds.
 - With no saved network (or if none can be reached), the camera opens
-  `QuestCam-XXXX` and shows the password (`questcamXXXX`) on the OLED for
-  6 seconds. If it disappears before you read it, note that the password is
-  `questcam` followed by the four characters after `QuestCam-`.
+  `QuestCam-XXXX` and shows a QR code for `http://192.168.4.1/` with the
+  network name and password (`questcamXXXX`) beside it for 15 seconds. If it
+  disappears before you read it, note that the password is `questcam` followed
+  by the four characters after `QuestCam-`.
 - Phones may warn that the network has no internet. The reader must stay
   connected; the camera is the network.
-- `questcam.local` works on Apple platforms and Windows. On Android, use the IP
-  shown on the screen.
+- `questcam.local` works on Apple platforms and Windows. On Android, scan the
+  connection QR code (or read the IP from serial `STATUS`).
 
 ## 12. Copy rules
 

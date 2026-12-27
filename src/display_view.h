@@ -18,6 +18,11 @@ class DisplayView {
   // Free-shoot screen: no prompt, and how to get back to the quest.
   void showFree();
   void showStatus(const char* line1, const char* line2 = nullptr);
+  // Renders `payload` as a dark-on-light QR on a white screen. With a caption,
+  // the code shares the screen with wrapped caption lines (newlines allowed).
+  // Returns false when the payload cannot be encoded at the display's version
+  // limit (URL payloads fit version 2).
+  bool showQr(const char* payload, const char* caption = nullptr);
   void clear();
   void sleep();
   void wake();

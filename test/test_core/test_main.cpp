@@ -16,6 +16,7 @@ SerialStub Serial;
 void runWebCoreTests();
 void runLocalTimeTests();
 void runUpdateManifestTests();
+void runQrTests();
 
 void setUp(void) {}
 void tearDown(void) {}
@@ -541,5 +542,6 @@ int main(int argc, char** argv) {
   runWebCoreTests();
   runLocalTimeTests();
   runUpdateManifestTests();
+  runQrTests();
   return UNITY_END();
 }

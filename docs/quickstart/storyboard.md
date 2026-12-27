@@ -53,7 +53,7 @@ plan for the printed quick start. Facts, strings, and statuses come from
 
 [9] WEB PAGE                       [10] GALLERY
     available while awake              desktop + phone UI
-    [OLED: Wi-Fi connected / IP]       stacks, captions, delete
+    [OLED: Wi-Fi QR / URL]             stacks, captions, delete
     5-minute idle timeout              download all as ZIP
     questcam.local or IP               "Free shot" caption
 
@@ -132,8 +132,8 @@ model line at the bottom. Let the object carry the page.
 > You will need a USB-C cable. It is not in the box.
 >
 > 1. Connect the camera to power.
-> 2. Join `QuestCam-XXXX`. The password is on the screen.
-> 3. Open `http://192.168.4.1/` and set the time zone.
+> 2. Join `QuestCam-XXXX`. The password is on the screen beside the QR code.
+> 3. Scan the QR code or open `http://192.168.4.1/` and set the time zone.
 >
 > Then unplug. When the screen goes off, press the shutter to wake the camera.
 > Press again to shoot.
@@ -212,9 +212,10 @@ and readable at A6. No 3D here.
 **Draft copy:**
 
 > 1. Connect USB-C.
-> 2. Join `QuestCam-XXXX`. The password appears on the screen for six seconds
->    (`questcam` followed by the same four characters as the network name).
-> 3. Open `http://192.168.4.1/`.
+> 2. Join `QuestCam-XXXX`. The password appears on the screen beside a QR code
+>    for fifteen seconds (`questcam` followed by the same four characters as the
+>    network name).
+> 3. Scan the QR code or open `http://192.168.4.1/`.
 > 4. Set the time zone. Add your home Wi-Fi.
 > 5. Unplug. The camera sleeps after five minutes idle, or hold the shutter for
 >    five seconds to sleep sooner. Press the shutter to wake it.
@@ -224,7 +225,8 @@ and readable at A6. No 3D here.
 
 **Visual:** Fig. 06 connection diagram: camera → its own Wi-Fi network → browser.
 A phone frame shows the Wi-Fi join and the browser address. A small OLED mockup
-shows `QuestCam-XXXX` and the password.
+shows the QR code for `http://192.168.4.1/` with `QuestCam-XXXX` and the
+password beside it.
 
 **Status:** diagram `rendered`; AP screen art `rendered`; copy `locked`.
 
@@ -312,18 +314,19 @@ and puts the camera straight to sleep so the previous mode stays intact.
 
 > The web page is available whenever the camera is awake.
 >
-> If you saved a Wi-Fi network, the camera joins it automatically and briefly
-> shows `Wi-Fi connected` and its IP address. Otherwise it opens
-> `QuestCam-XXXX`.
+> If you saved a Wi-Fi network, the camera joins it automatically and leaves
+> the quest on screen; type `QR` on serial to show a QR code for its IP address
+> for ten seconds. Otherwise it opens `QuestCam-XXXX` and shows a QR code for
+> `http://192.168.4.1/` with the network name and password.
 >
-> Join the same network. Open `http://questcam.local/`, or the IP shown on the
-> screen. (For `QuestCam-XXXX`, open `http://192.168.4.1/`.)
+> Join the same network. Scan the QR code or open `http://questcam.local/`.
+> (For `QuestCam-XXXX`, scan the QR code or open `http://192.168.4.1/`.)
 >
 > Every page request resets the five-minute sleep timer. When the camera sleeps,
 > Wi-Fi turns off. Press the shutter to wake it again.
 
-**Visual:** Fig. 10: gesture timeline across the top, OLED art showing
-`Wi-Fi connected` and an IP, and a phone/browser frame.
+**Visual:** Fig. 10: gesture timeline across the top, OLED art showing the
+connection QR code, and a phone/browser frame.
 
 **Status:** screen art `rendered`; timeline `rendered`; copy `locked`.
 
@@ -417,7 +420,7 @@ wiring diagram, no pin labels, no serial commands.
 |---|---|
 | The screen is blank. | Charge for 30 minutes. Press the shutter. |
 | My phone says the network has no internet. | Stay connected. It is the camera. |
-| `questcam.local` does not open. | Use the IP shown on the screen. |
+| `questcam.local` does not open. | Type `QR` on serial and scan the connection QR code, or read the IP from serial `STATUS`. |
 | The date or quest is wrong. | Wake the camera on Wi-Fi, or open the web page and set the time zone. |
 | The screen says `No SD card`. | Insert or reseat the card, then press the shutter again. |
 | Photos are missing from the gallery. | Reseat the card. Let the camera sleep, then wake it. Settings → rebuild index. |
@@ -569,7 +572,7 @@ private repository is a 404 with a nice cover.
 - [ ] Every claim appears in `facts.md`.
 - [ ] Every screen string matches the firmware.
 - [ ] Every case render matches final Case v6.
-- [ ] The AP password rule (`questcamXXXX`) and 6-second display note are clear.
+- [ ] The AP password rule (`questcamXXXX`) and 15-second display note are clear.
 - [ ] The 5-second hold puts the camera to sleep without leaving free shoot toggled.
 - [ ] No v5 external render appears.
 - [ ] No left/right reference appears without a callout.

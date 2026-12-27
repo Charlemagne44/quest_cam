@@ -21,6 +21,7 @@
 #include "net_store.h"
 #include "network_manager.h"
 #include "path_safety.h"
+#include "qr_payload.h"
 #include "quest_bank.h"
 #include "quest_store.h"
 #include "quest_web_server.h"
@@ -60,9 +61,15 @@ DeviceApi gApi;
 NetMode gLastNetMode = NetMode::Boot;
 NetMode gLastUpdateNetMode = NetMode::Boot;
 char gLastNetIp[16] = {0};
+// A normal boot that joins a saved network should leave the quest on screen
+// instead of flashing the connection QR. Later transitions (and serial QR)
+// still show it.
+bool gSkipStartupOnlineQr = true;
 bool gUpdateCheckPending = false;
 uint32_t gUpdateCheckAtMs = 0;
 constexpr uint32_t kUpdateCheckDelayMs = 750;
+constexpr uint32_t kOnlineQrHoldMs = 10000;
+constexpr uint32_t kApQrHoldMs = 15000;
 
 questcam::ButtonGesture gShutter;
 bool gLastShutterRaw = false;
@@ -197,6 +204,12 @@ void handleNet(const String& line) {
     gNet.retryNow();
     return;
   }
+  if (rest.equalsIgnoreCase("AP")) {
+    const bool ok = gNet.forceAccessPoint();
+    Serial.println(ok ? F("AP forced (saved profiles kept; NET RETRY to reconnect)")
+                      : F("AP failed"));
+    return;
+  }
   if (rest.equalsIgnoreCase("CLEAR")) {
     gNet.forgetProfiles();
     gNet.retryNow();
@@ -222,7 +235,30 @@ void handleNet(const String& line) {
                                                     : F("Not found"));
     return;
   }
-  Serial.println(F("Unknown NET command (LIST/ADD/DEL/SCAN/RETRY/CLEAR)"));
+  Serial.println(F("Unknown NET command (LIST/ADD/DEL/SCAN/RETRY/CLEAR/AP)"));
+}
+
+// Shows the current connection QR: online opens http://<ip>/; AP mode shows
+// http://192.168.4.1/ with the AP name/password beside it.
+bool showConnectionQr() {
+  const NetworkStatus& status = gNet.status();
+  char payload[questcam::kQrUrlPayloadMax + 1] = {0};
+  if (status.mode == NetMode::Online) {
+    if (!questcam::buildUrlPayload(status.ip, payload, sizeof(payload))) {
+      return false;
+    }
+    return gApp.notifyQr(payload, nullptr, kOnlineQrHoldMs);
+  }
+  if (status.mode == NetMode::AccessPoint) {
+    if (!questcam::buildApUrlPayload(payload, sizeof(payload))) {
+      return false;
+    }
+    char caption[96];
+    snprintf(caption, sizeof(caption), "SSID\n%s\nPass\n%s", gNet.apSsid(),
+             gNet.apPassword());
+    return gApp.notifyQr(payload, caption, kApQrHoldMs);
+  }
+  return false;
 }
 
 // Reflect network transitions on the OLED without fighting the quest loop.
@@ -240,9 +276,18 @@ void pollNetworkUi() {
   snprintf(gLastNetIp, sizeof(gLastNetIp), "%s", status.ip);
 
   if (status.mode == NetMode::Online) {
-    gApp.notify("Wi-Fi connected", status.ip, 2500);
+    if (gSkipStartupOnlineQr) {
+      gSkipStartupOnlineQr = false;
+      Serial.printf("QR: startup connection to %s, leaving quest visible\n",
+                    status.ip);
+    } else if (!showConnectionQr()) {
+      gApp.notify("Wi-Fi connected", status.ip, 2500);
+    }
   } else if (status.mode == NetMode::AccessPoint) {
-    gApp.notify(status.ssid, gNet.apPassword(), 6000);
+    gSkipStartupOnlineQr = false;
+    if (!showConnectionQr()) {
+      gApp.notify(status.ssid, gNet.apPassword(), 6000);
+    }
   }
 }
 
@@ -263,7 +308,9 @@ void printHelp() {
   Serial.println(F("  NET DEL ssid        forget a network"));
   Serial.println(F("  NET SCAN            scan and print nearby networks"));
   Serial.println(F("  NET RETRY           rescan and reconnect now"));
+  Serial.println(F("  NET AP              force AP mode, keeping saved networks"));
   Serial.println(F("  NET CLEAR           forget every network"));
+  Serial.println(F("  QR                  show the connection QR on the OLED"));
   Serial.println(F("  INDEX REBUILD       rebuild the capture index from sidecars"));
   Serial.println(F("  ORIENT              show sensor orientation (bit0 vflip, bit1 hmirror)"));
   Serial.println(F("  ORIENT 0-3          set it live (resets on reboot)"));
@@ -423,6 +470,18 @@ void handleSerialLine(const String& raw) {
   if (startsWithIgnoreCase(line, "TZ") &&
       (line.length() == 2 || line[2] == ' ' || line[2] == '\t')) {
     handleTimeZone(line);
+    return;
+  }
+  if (line.equalsIgnoreCase("QR")) {
+    if (!showConnectionQr()) {
+      const NetMode mode = gNet.status().mode;
+      if (mode != NetMode::Online && mode != NetMode::AccessPoint) {
+        Serial.printf("QR: no connection (net=%s)\n",
+                      QuestNetworkManager::modeName(mode));
+      } else {
+        Serial.println(F("QR: unavailable right now"));
+      }
+    }
     return;
   }
   if (line.equalsIgnoreCase("INDEX REBUILD")) {
@@ -622,6 +681,7 @@ void loop() {
   }
   gLastUpdateNetMode = netMode;
   if (gUpdateCheckPending && !gUpdate.busy() &&
+      gApp.phase() == AppPhase::Ready &&
       static_cast<int32_t>(millis() - gUpdateCheckAtMs) >= 0) {
     gUpdateCheckPending = false;
     gUpdate.onStaOnline();

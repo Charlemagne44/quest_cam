@@ -364,9 +364,20 @@ void CaptureService::endCamera() {
   }
   sensor_t* sensor = esp_camera_sensor_get();
   if (sensor != nullptr && sensor->set_reg != nullptr) {
-    // OV2640 bank 0x01, COM2 (0x09) bit 4 = soft sleep mode.
-    sensor->set_reg(sensor, 0xFF, 0xFF, 0x01);
-    sensor->set_reg(sensor, 0x09, 0x10, 0x10);
+    // The Sense ships an OV2640, but units with a swapped-in camera (the
+    // replacement module) are OV3660. Their standby registers differ, and the
+    // OV2640 sequence is a no-op on the OV3660, which then keeps drawing ~60 mA
+    // on the always-on 3V3 rail through deep sleep.
+    if (sensor->id.PID == OV3660_PID) {
+      // OV3660: 0x3008 bit 6 = software power down.
+      sensor->set_reg(sensor, 0x3008, 0x40, 0x40);
+      Serial.println(F("CaptureService: OV3660 soft standby"));
+    } else {
+      // OV2640 bank 0x01, COM2 (0x09) bit 4 = soft sleep mode.
+      sensor->set_reg(sensor, 0xFF, 0xFF, 0x01);
+      sensor->set_reg(sensor, 0x09, 0x10, 0x10);
+      Serial.println(F("CaptureService: OV2640 soft standby"));
+    }
   }
   esp_camera_deinit();
   for (int pin : kCameraPins) {

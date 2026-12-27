@@ -24,9 +24,9 @@ need SD `/www` (or `/quests`) or a USB `pio run -t uploadfs`.
 
 ```json
 {
-  "build": 30600,
-  "version": "3.6",
-  "url": "https://updates.example.com/questcam/v3.6/firmware.bin",
+  "build": 10500,
+  "version": "1.5",
+  "url": "https://updates.example.com/questcam/v1.5/firmware.bin",
   "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
   "size": 1234567
 }
@@ -62,12 +62,13 @@ a host you control; HTTP on a trusted LAN is allowed.
 
 Automated releases go through [`.github/workflows/release-firmware.yml`](../.github/workflows/release-firmware.yml).
 
-1. Cut a tag `vX.Y` or `vX.Y.Z` (for example `v3.6`) and push it, or run the
-   workflow manually with `version` such as `3.6`.
+1. Cut a tag `vX.Y` or `vX.Y.Z` (for example `v1.5`) and push it, or run the
+   workflow manually with `version` such as `1.5`.
 2. The workflow builds `.pio/build/seeed_xiao_esp32s3/firmware.bin` with
    `-D` overrides so the binary embeds that version and build, writes
    `manifest.json`, and attaches both files to the GitHub Release when the tag
-   exists.
+   exists. The build is rejected if it is older than the default
+   `QC_FW_BUILD` in `include/config.h`.
 3. **Optional custom OTA host:** configure these repository Actions variables
    and secret to also push releases to a self-hosted endpoint:
    - `vars.FIRMWARE_BASE_URL` — public base URL used in `manifest.json`
@@ -77,16 +78,17 @@ Automated releases go through [`.github/workflows/release-firmware.yml`](../.git
    - `secrets.FIRMWARE_UPLOAD_TOKEN` — bearer token required when
      `FIRMWARE_UPLOAD_URL` is set.
 
-`BUILD` is `MAJOR*10000 + MINOR*100 + PATCH` (`PATCH` defaults to 0). `v3.6`
-therefore publishes build `30600`, which is greater than the current default
-`QC_FW_BUILD` of 35. `MINOR` and `PATCH` must stay in `0–99` so the mapping
-remains unique and strictly increasing with version. The camera installs only
-when `manifest.build > QC_FW_BUILD`.
+`BUILD` is `MAJOR*10000 + MINOR*100 + PATCH` (`PATCH` defaults to 0). `v1.5`
+therefore publishes build `10500`, which is newer than the source-tree default
+`QC_FW_BUILD` of `10400` (`1.4`). `MINOR` and `PATCH` must stay in `0–99` so
+the mapping remains unique and strictly increasing with version. The camera
+installs only when `manifest.build > QC_FW_BUILD`.
 
 For a local or self-hosted publish without the workflow:
 
 1. Bump `QC_FW_VERSION` / `QC_FW_BUILD` in [`include/config.h`](../include/config.h)
-   (or pass `-D` overrides in `platformio.ini`).
+   keeping `BUILD = MAJOR*10000 + MINOR*100 + PATCH` (or pass matching `-D`
+   overrides in `platformio.ini`), then run `python3 tools/check_version.py`.
 2. `pio run -e seeed_xiao_esp32s3`
 3. `sha256sum .pio/build/seeed_xiao_esp32s3/firmware.bin`
 4. Upload the bin + an updated `manifest.json` to your host.

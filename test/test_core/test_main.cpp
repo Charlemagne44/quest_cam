@@ -17,6 +17,7 @@ void runWebCoreTests();
 void runLocalTimeTests();
 void runUpdateManifestTests();
 void runQrTests();
+void runVersionTests();
 
 void setUp(void) {}
 void tearDown(void) {}
@@ -543,5 +544,6 @@ int main(int argc, char** argv) {
   runLocalTimeTests();
   runUpdateManifestTests();
   runQrTests();
+  runVersionTests();
   return UNITY_END();
 }

@@ -29,6 +29,37 @@ ROOT = Path(__file__).resolve().parent.parent
 WEB_ROOT = ROOT / "data" / "www"
 QUEST_FILE = ROOT / "data" / "quests" / "quests.json"
 
+
+def _firmware_version() -> tuple[str, int]:
+    """Read the canonical default version/build from include/config.h."""
+    config = (ROOT / "include" / "config.h").read_text(encoding="utf-8")
+    version = re.search(r'^\s*#define\s+QC_FW_VERSION\s+"([^"]+)"', config, re.M)
+    build = re.search(r"^\s*#define\s+QC_FW_BUILD\s+([0-9]+)\b", config, re.M)
+    if version is None or build is None:
+        raise RuntimeError("include/config.h is missing QC_FW_VERSION or QC_FW_BUILD")
+    return version.group(1), int(build.group(1))
+
+
+def _next_release(version: str) -> tuple[str, int]:
+    """The mock OTA host advertises the next minor release."""
+    match = re.fullmatch(r"([0-9]+)\.([0-9]+)(?:\.([0-9]+))?", version)
+    if match is None:
+        raise RuntimeError(f"expected a X.Y or X.Y.Z firmware version, got {version!r}")
+    major, minor = int(match.group(1)), int(match.group(2))
+    patch = int(match.group(3) or 0)
+    if patch:
+        patch += 1
+    else:
+        minor, patch = minor + 1, 0
+    if minor > 99:
+        major, minor = major + 1, 0
+    label = f"{major}.{minor}" if match.group(3) is None else f"{major}.{minor}.{patch}"
+    return label, major * 10000 + minor * 100 + patch
+
+
+FIRMWARE_VERSION, FIRMWARE_BUILD = _firmware_version()
+NEXT_VERSION, NEXT_BUILD = _next_release(FIRMWARE_VERSION)
+
 # A real 4x3 JPEG, base64 encoded so the mock has no image deps and
 # every thumbnail in the browser test decodes successfully.
 TINY_JPEG = base64.b64decode(
@@ -266,8 +297,8 @@ class MockState:
         payload = {
             "url": self.update_url,
             "state": self.update_state,
-            "current_version": "3.5",
-            "current_build": 35,
+            "current_version": FIRMWARE_VERSION,
+            "current_build": FIRMWARE_BUILD,
             "last_error": self.update_error,
         }
         if self.update_pending is not None:
@@ -279,8 +310,8 @@ class MockState:
         quest = self.quests[0] if self.quests else {"id": "", "prompt": ""}
         return {
             "device_id": "qc-TEST01",
-            "fw": "3.5",
-            "fw_build": 35,
+            "fw": FIRMWARE_VERSION,
+            "fw_build": FIRMWARE_BUILD,
             "hostname": "questcam",
             "mode": self.mode,
             "ssid": self.ssid,
@@ -432,8 +463,8 @@ class _Handler(BaseHTTPRequestHandler):
                 {
                     "device_id": "qc-TEST01",
                     "hostname": "questcam",
-                    "fw": "3.5",
-                    "fw_build": 35,
+                    "fw": FIRMWARE_VERSION,
+                    "fw_build": FIRMWARE_BUILD,
                     "ap_ssid": self.state.ap_ssid,
                     "profiles": len(self.state.profiles),
                 }
@@ -641,7 +672,11 @@ class _Handler(BaseHTTPRequestHandler):
                 return
             self.state.update_state = "available"
             self.state.update_error = ""
-            self.state.update_pending = {"version": "3.6", "build": 36, "size": 1234567}
+            self.state.update_pending = {
+                "version": NEXT_VERSION,
+                "build": NEXT_BUILD,
+                "size": 1234567,
+            }
             self._json({**self.state.update_payload(), "ok": True})
         elif path == "/api/update/apply":
             if self.state.update_state != "available" or self.state.update_pending is None:

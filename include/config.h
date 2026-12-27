@@ -20,12 +20,17 @@
 #endif
 
 // Human-readable firmware label shown in the web UI and /api/status.
+// Keep this aligned with the release this source tree will ship as (without
+// the leading "v"): "1.4" corresponds to tag v1.4. The release workflow
+// overrides it per tag.
 #ifndef QC_FW_VERSION
-#define QC_FW_VERSION "3.5"
+#define QC_FW_VERSION "1.4"
 #endif
 
 // Monotonic build number used by OTA to decide whether a remote image is newer.
-// Bump this whenever you publish a firmware.bin for the update host.
+// It must equal MAJOR*10000 + MINOR*100 + PATCH for QC_FW_VERSION (MINOR and
+// PATCH 0-99), so 1.4.0 -> 10400. Bump both together when publishing a build;
+// tools/check_version.py enforces the mapping.
 #ifndef QC_FW_BUILD
-#define QC_FW_BUILD 35
+#define QC_FW_BUILD 10400
 #endif

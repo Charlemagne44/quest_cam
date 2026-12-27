@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Firmware version without a leading v (e.g. 3.6)"
+        description: "Firmware version without a leading v (e.g. 1.5)"
         required: true
         type: string
       build:
@@ -37,6 +37,9 @@ jobs:
 
       - name: Install PlatformIO
         run: pip install platformio
+
+      - name: Check firmware version hygiene
+        run: python3 tools/check_version.py
 
       - name: Parse version and compute BUILD
         id: meta
@@ -69,6 +72,12 @@ jobs:
             exit 1
           fi
 
+          CURRENT_BUILD="$(sed -n 's/^#define[[:space:]][[:space:]]*QC_FW_BUILD[[:space:]][[:space:]]*\([0-9][0-9]*\).*/\1/p' include/config.h | tail -n 1)"
+          if [[ ! "${CURRENT_BUILD}" =~ ^[1-9][0-9]*$ ]]; then
+            echo "Could not read a positive QC_FW_BUILD from include/config.h."
+            exit 1
+          fi
+
           if [[ -n "${DISPATCH_BUILD}" ]]; then
             if [[ ! "${DISPATCH_BUILD}" =~ ^[1-9][0-9]*$ ]]; then
               echo "Optional build input must be a positive integer, got '${DISPATCH_BUILD}'."
@@ -79,8 +88,13 @@ jobs:
             BUILD=$((MAJOR * 10000 + MINOR * 100 + PATCH))
           fi
 
-          if (( BUILD <= 35 )); then
-            echo "BUILD ${BUILD} must be > 35 so manifest.build > QC_FW_BUILD for cameras still on the current default."
+          if (( BUILD < 1 || BUILD > 4294967295 )); then
+            echo "BUILD ${BUILD} must fit in an unsigned 32-bit integer."
+            exit 1
+          fi
+
+          if (( BUILD < CURRENT_BUILD )); then
+            echo "BUILD ${BUILD} must be >= ${CURRENT_BUILD} (QC_FW_BUILD in include/config.h) so this release is not older than the source tree default."
             exit 1
           fi
 

@@ -145,6 +145,7 @@ pio run -e bringup_wifi -t upload && pio device monitor -e bringup_wifi
 
 ```bash
 pio test -e native                                # host unit tests
+python3 tools/check_version.py                    # validate firmware version/build
 python3 tools/quest_lint.py --strict              # validate 366-prompt bank
 python3 tools/build_web.py --check                # verify committed web assets
 python3 -m pip install -r requirements-test.txt

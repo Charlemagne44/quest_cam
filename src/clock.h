@@ -15,6 +15,12 @@
 // ESP32 internal-RTC continuity across deep sleep). Until a real clock arrives
 // the clock is date-only and reports itself as `virtual`.
 //
+// At boot the clock is restored immediately from the RTC/deep-sleep/NVS so the
+// quest can render without the radio. BootTimeSyncPolicy (time_sync_policy.h)
+// then runs a bounded NTP sync whenever a saved network connects and replaces
+// that restored time: the RTC is the offline cache, not the authority when
+// Wi-Fi is reachable.
+//
 // The epoch is always UTC (in memory, in NVS, and in the RTC). A POSIX TZ rule,
 // also in NVS, turns it into local time: year()/month()/day() are the *local*
 // calendar date, so the quest day rolls over at local midnight, and nowIso()
@@ -61,6 +67,13 @@ class QuestClock {
   uint32_t nowEpoch() const;
   TimeSource timeSource() const { return source_; }
   const char* timeSourceName() const;
+  // True once NTP or browser time set the clock during this boot; a
+  // deep-sleep wake counts as a fresh boot.
+  bool syncedThisBoot() const { return syncedThisBoot_; }
+  // True when the current epoch came from a network source (NTP/browser).
+  bool hasNetworkTime() const {
+    return source_ == TimeSource::Ntp || source_ == TimeSource::Browser;
+  }
 
   // Local time with offset, "YYYY-MM-DDTHH:MM:SS-05:00", else
   // "<date>T00:00:00<offset>". Needs at least kIsoLocalLength + 1 bytes.

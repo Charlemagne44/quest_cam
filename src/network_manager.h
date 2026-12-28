@@ -34,6 +34,15 @@ enum class NetFailure : uint8_t {
   Lost,
 };
 
+// State of the NTP request for the current STA association. A verified SNTP
+// notification (not merely a plausible system clock) moves Pending -> Succeeded.
+enum class NtpState : uint8_t {
+  Idle = 0,
+  Pending = 1,
+  Succeeded = 2,
+  Failed = 3,
+};
+
 struct NetworkStatus {
   NetMode mode = NetMode::Boot;
   char ssid[questcam::kSsidMaxBytes + 1] = {0};
@@ -64,6 +73,7 @@ class QuestNetworkManager {
 
   // NTP result, handed to the loop task so only one task writes NVS.
   bool consumePendingEpoch(uint32_t& epoch);
+  NtpState ntpState() const { return ntpState_; }
 
   // Profile management (persists on success).
   bool addProfile(const char* ssid, const char* passphrase, bool hidden);
@@ -126,7 +136,7 @@ class QuestNetworkManager {
   bool pendingConnect_ = false;
   uint32_t pendingEpoch_ = 0;
   bool pendingEpochReady_ = false;
-  bool ntpPending_ = false;
+  NtpState ntpState_ = NtpState::Idle;
   bool mdnsStarted_ = false;
   uint8_t reconnectStrikes_ = 0;
 };

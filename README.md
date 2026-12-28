@@ -28,6 +28,10 @@ gives you plain files readable anywhere.
 - **Power & sleep:** Wakes on shutter press (`EXT0`), pre-warms the camera
   lazily on wake, keeps time across sleep via the PCF8523 RTC, and sleeps
   automatically after 5 minutes of inactivity (configurable via serial).
+- **Boot-time time sync:** Restores the clock from the RTC so the quest appears
+  immediately, then—if a saved Wi-Fi network connects—runs a bounded NTP sync
+  (30 s) that replaces the restored time and writes it back to the RTC. No
+  network or no NTP reply leaves the RTC clock standing.
 - **Onboard web UI:** Joins a remembered 2.4 GHz network (up to 10 profiles in
   NVS) or falls back to its own WPA2 access point (`QuestCam-XXXX`). Serves a
   pre-gzipped single-file UI with Quest status, grouped-stack Gallery + ZIP
@@ -168,6 +172,7 @@ For real-device acceptance testing, see [docs/onboard-testing.md](docs/onboard-t
 - [docs/api-sketch.md](docs/api-sketch.md) — onboard HTTP API specification
 - [docs/sd_layout.md](docs/sd_layout.md) — microSD & LittleFS layout, sidecar JSON, and timestamps
 - [docs/quest-scheduling.md](docs/quest-scheduling.md) — 366-prompt bank and deterministic seasonal scheduler
+- [docs/time-sync.md](docs/time-sync.md) — boot-time NTP policy, RTC fallback, and verification
 - [docs/ota.md](docs/ota.md) — self-hosted OTA firmware updates and release workflow
 - [docs/onboard-testing.md](docs/onboard-testing.md) — mock, browser, and on-device test suites
 - [PLAN.md](PLAN.md) — staged architecture & development roadmap

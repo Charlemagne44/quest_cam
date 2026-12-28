@@ -18,6 +18,7 @@ void runLocalTimeTests();
 void runUpdateManifestTests();
 void runQrTests();
 void runVersionTests();
+void runTimeSyncTests();
 
 void setUp(void) {}
 void tearDown(void) {}
@@ -545,5 +546,6 @@ int main(int argc, char** argv) {
   runUpdateManifestTests();
   runQrTests();
   runVersionTests();
+  runTimeSyncTests();
   return UNITY_END();
 }

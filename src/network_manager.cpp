@@ -2,6 +2,7 @@
 
 #include <ESPmDNS.h>
 #include <esp_mac.h>
+#include <esp_sntp.h>
 #include <esp_wifi.h>
 
 #include <stdio.h>
@@ -19,10 +20,17 @@ constexpr uint32_t kConnectTimeoutMs = 8000;
 constexpr uint8_t kConnectMaxAttempts = 2;
 constexpr uint32_t kReconnectGraceMs = 5000;
 constexpr uint32_t kReconnectGiveUpMs = 20000;
-constexpr uint32_t kNtpPollMs = 500;
 constexpr uint32_t kNtpTimeoutMs = 8000;
 constexpr uint32_t kMinPlausibleEpoch = 1600000000U;  // 2020-09-13
 constexpr uint8_t kReconnectStrikes = 3;
+
+// SNTP runs on the lwIP task, so remember a verified sync in a volatile flag
+// for the loop task. QuestClock writes the restored RTC/NVS epoch into the
+// system clock at boot, which makes time(nullptr) plausible before NTP has
+// answered; only this callback proves the epoch came from a time server.
+volatile bool gNtpSynced = false;
+
+void onNtpSync(struct timeval*) { gNtpSynced = true; }
 
 bool elapsed(uint32_t since, uint32_t interval) {
   return static_cast<uint32_t>(millis() - since) >= interval;
@@ -351,13 +359,15 @@ void QuestNetworkManager::onConnected() {
   // needs UTC epochs, so put the previous zone straight back.
   const char* currentTz = getenv("TZ");
   const String previousTz = currentTz != nullptr ? currentTz : "";
+  gNtpSynced = false;
   configTime(0, 0, "pool.ntp.org", "time.google.com");
+  sntp_set_time_sync_notification_cb(onNtpSync);
   if (previousTz.length() > 0) {
     setenv("TZ", previousTz.c_str(), 1);
     tzset();
   }
   ntpStartedMs_ = millis();
-  ntpPending_ = true;
+  ntpState_ = NtpState::Pending;
 
   Serial.printf("QuestNetworkManager: online %s at %s (%d dBm, ch %ld, %s)\n",
                 status_.ssid, status_.ip, status_.rssi,
@@ -366,23 +376,25 @@ void QuestNetworkManager::onConnected() {
 }
 
 void QuestNetworkManager::pollNtp() {
-  if (!ntpPending_) {
+  // Keep listening after a timeout too: a slow SNTP reply can still land and
+  // upgrade the clock, but only a verified callback counts.
+  if (ntpState_ != NtpState::Pending && ntpState_ != NtpState::Failed) {
     return;
   }
-  if (!elapsed(ntpStartedMs_, kNtpPollMs)) {
-    return;
+  if (gNtpSynced) {
+    const time_t now = time(nullptr);
+    if (now > static_cast<time_t>(kMinPlausibleEpoch)) {
+      pendingEpoch_ = static_cast<uint32_t>(now);
+      pendingEpochReady_ = true;
+      ntpState_ = NtpState::Succeeded;
+      Serial.printf("QuestNetworkManager: NTP epoch %lu\n",
+                    static_cast<unsigned long>(pendingEpoch_));
+      return;
+    }
   }
-  const time_t now = time(nullptr);
-  if (now > static_cast<time_t>(kMinPlausibleEpoch)) {
-    pendingEpoch_ = static_cast<uint32_t>(now);
-    pendingEpochReady_ = true;
-    ntpPending_ = false;
-    Serial.printf("QuestNetworkManager: NTP epoch %lu\n",
-                  static_cast<unsigned long>(pendingEpoch_));
-    return;
-  }
-  if (elapsed(ntpStartedMs_, kNtpTimeoutMs)) {
-    ntpPending_ = false;
+  if (ntpState_ == NtpState::Pending &&
+      elapsed(ntpStartedMs_, kNtpTimeoutMs)) {
+    ntpState_ = NtpState::Failed;
     Serial.println(F("QuestNetworkManager: NTP unavailable"));
   }
 }
@@ -398,6 +410,8 @@ void QuestNetworkManager::startAccessPoint() {
   }
   WiFi.disconnect(false, false);
   WiFi.mode(WIFI_AP_STA);
+  gNtpSynced = false;
+  ntpState_ = NtpState::Idle;
   if (!WiFi.softAP(apSsid_, apPassword_)) {
     Serial.println(F("QuestNetworkManager: softAP failed"));
   }
@@ -441,7 +455,8 @@ void QuestNetworkManager::shutdown() {
 
   pendingConnect_ = false;
   scanPending_ = false;
-  ntpPending_ = false;
+  gNtpSynced = false;
+  ntpState_ = NtpState::Idle;
   attemptRetries_ = 0;
   reconnectAttempted_ = false;
   status_.mode = NetMode::Boot;
@@ -543,7 +558,8 @@ bool QuestNetworkManager::retryNow() {
 bool QuestNetworkManager::forceAccessPoint() {
   pendingConnect_ = false;
   scanPending_ = false;
-  ntpPending_ = false;
+  gNtpSynced = false;
+  ntpState_ = NtpState::Idle;
   startAccessPoint();
   return status_.apActive;
 }

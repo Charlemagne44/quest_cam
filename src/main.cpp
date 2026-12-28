@@ -28,6 +28,7 @@
 #include "rtc_source.h"
 #include "sleep_manager.h"
 #include "static_files.h"
+#include "time_sync_policy.h"
 #include "update_service.h"
 #include "update_store.h"
 
@@ -57,6 +58,8 @@ StaticFiles gStatic;
 UpdateStore gUpdateStore;
 UpdateService gUpdate;
 DeviceApi gApi;
+questcam::BootTimeSyncPolicy gBootSync;
+questcam::BootSyncState gLastBootSyncState = questcam::BootSyncState::Disabled;
 
 NetMode gLastNetMode = NetMode::Boot;
 NetMode gLastUpdateNetMode = NetMode::Boot;
@@ -136,6 +139,30 @@ void logBootCount() {
 
 void applyClockToApp() { gApp.refreshQuest(); }
 
+questcam::BootLinkState bootLinkState(const NetworkStatus& status) {
+  switch (status.mode) {
+    case NetMode::Online:
+      return questcam::BootLinkState::Online;
+    case NetMode::AccessPoint:
+      return questcam::BootLinkState::Failed;
+    case NetMode::Scanning:
+    case NetMode::Connecting:
+      return questcam::BootLinkState::Connecting;
+    default:
+      return questcam::BootLinkState::Offline;
+  }
+}
+
+void noteBootSyncState(questcam::BootSyncState state) {
+  if (state == gLastBootSyncState) {
+    return;
+  }
+  gLastBootSyncState = state;
+  Serial.printf("TimeSync: boot policy %s (%s)\n",
+                questcam::BootTimeSyncPolicy::stateName(state),
+                gClock.timeSourceName());
+}
+
 void printNetStatus() {
   const NetworkStatus& status = gNet.status();
   Serial.printf("net=%s ssid=%s ip=%s rssi=%d profiles=%u failure=%s\n",
@@ -147,10 +174,11 @@ void printNetStatus() {
 void handleTime() {
   char iso[32] = {0};
   gClock.nowIso(iso, sizeof(iso));
-  Serial.printf("time=%s epoch=%lu source=%s real=%s tz=%s\n", iso,
+  Serial.printf("time=%s epoch=%lu source=%s real=%s tz=%s bootsync=%s\n", iso,
                 static_cast<unsigned long>(gClock.nowEpoch()),
                 gClock.timeSourceName(), gClock.hasRealTime() ? "yes" : "no",
-                gClock.timeZone());
+                gClock.timeZone(),
+                questcam::BootTimeSyncPolicy::stateName(gBootSync.state()));
 }
 
 void handleTimeZone(const String& line) {
@@ -445,13 +473,14 @@ void handleSerialLine(const String& raw) {
     const NetworkStatus& net = gNet.status();
     Serial.printf(
         "date=%04u-%02u-%02u doy=%u phase=%d mode=%s quest=%s tz=%s camera=%s "
-        "sd=%s orient=%u time=%s rtc=%s wake=%s idle=%lus(%s) net=%s ssid=%s "
-        "ip=%s\n",
+        "sd=%s orient=%u time=%s bootsync=%s rtc=%s wake=%s idle=%lus(%s) "
+        "net=%s ssid=%s ip=%s\n",
         gClock.year(), gClock.month(), gClock.day(), gClock.dayOfYear(),
         static_cast<int>(gApp.phase()), AppState::modeName(gApp.mode()),
         quest.id ? quest.id : "?", gClock.timeZone(),
         gCapture.cameraStateName(), gCapture.sdReady() ? "OK" : "FAIL",
         static_cast<unsigned>(gCapture.orientation()), gClock.timeSourceName(),
+        questcam::BootTimeSyncPolicy::stateName(gBootSync.state()),
         gClock.hasRtc() ? "OK" : "NONE", gSleep.wakeCauseName(),
         static_cast<unsigned long>(gIdle.remainingMs(millis()) / 1000UL),
         gIdle.enabled() ? "on" : "off", QuestNetworkManager::modeName(net.mode),
@@ -636,6 +665,12 @@ void setup() {
   }
 
   gNet.begin(&gNetStore);
+  // Policy: if a saved network connects on boot, sync from NTP and let it
+  // replace the restored RTC/virtual clock. No saved network => keep RTC.
+  gBootSync.begin(gNet.profiles().count() > 0, millis());
+  gLastBootSyncState = gBootSync.state();
+  Serial.printf("TimeSync: boot policy %s\n",
+                questcam::BootTimeSyncPolicy::stateName(gBootSync.state()));
   gUpdateStore.begin();
   gUpdate.begin(&gUpdateStore, &gApp, &gDisplay, noteActivity);
   gStatic.setActivityCallback(noteActivity);
@@ -663,7 +698,16 @@ void loop() {
   if (gNet.consumePendingEpoch(epoch)) {
     if (gClock.setEpoch(epoch, TimeSource::Ntp)) {
       gApp.refreshQuest();
+      noteBootSyncState(gBootSync.markSynced());
     }
+  }
+  noteBootSyncState(gBootSync.update(bootLinkState(gNet.status()), millis()));
+  if (gNet.ntpState() == NtpState::Failed) {
+    noteBootSyncState(gBootSync.markNtpFailed());
+  }
+  // A browser time POST also satisfies the boot-time policy.
+  if (gBootSync.active() && gClock.syncedThisBoot()) {
+    noteBootSyncState(gBootSync.markSynced());
   }
   pollNetworkUi();
 

@@ -413,7 +413,7 @@ def test_check_now_probes_the_typed_url_without_saving(
     expect(page.locator("#upd-status")).to_contain_text("No update source configured")
     page.locator("#upd-url").fill("https://firmware.example/questcam")
     page.locator("#btn-upd-check").click()
-    expect(page.locator("#upd-status")).to_contain_text("Update available: 1.5", timeout=10_000)
+    expect(page.locator("#upd-status")).to_contain_text("Update available: 1.6", timeout=10_000)
     expect(page.locator("#upd-url")).to_have_value("https://firmware.example/questcam")
     expect(page.locator("#btn-upd-apply")).to_be_enabled()
     saved = page.evaluate("() => fetch('/api/update').then((r) => r.json())")

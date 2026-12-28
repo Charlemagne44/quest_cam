@@ -194,7 +194,7 @@ def test_update_check_can_probe_an_unsaved_url(mock: MockDevice) -> None:
     ).json()
     assert checked["ok"] is True
     assert checked["state"] == "available"
-    assert checked["pending"]["version"] == "1.5"
+    assert checked["pending"]["version"] == "1.6"
 
     after = requests.get(f"{mock.url}/api/update", timeout=5).json()
     assert after["url"] == ""

@@ -50,25 +50,25 @@ static void test_sha256_hex() {
 static void test_parse_manifest_relative_url() {
   const char* json =
       "{"
-      "\"build\":10500,"
-      "\"version\":\"1.5\","
-      "\"url\":\"firmware-1.5.bin\","
+      "\"build\":10600,"
+      "\"version\":\"1.6\","
+      "\"url\":\"firmware-1.6.bin\","
       "\"sha256\":\"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\","
       "\"size\":1234"
       "}";
   questcam::UpdateManifest manifest;
   TEST_ASSERT_TRUE(questcam::parseManifestJson(
       json, strlen(json), "https://host/questcam", manifest));
-  TEST_ASSERT_EQUAL_UINT32(10500, manifest.build);
+  TEST_ASSERT_EQUAL_UINT32(10600, manifest.build);
   TEST_ASSERT_EQUAL_UINT32(1234, manifest.size);
-  TEST_ASSERT_EQUAL_STRING("1.5", manifest.version);
-  TEST_ASSERT_EQUAL_STRING("https://host/questcam/firmware-1.5.bin",
+  TEST_ASSERT_EQUAL_STRING("1.6", manifest.version);
+  TEST_ASSERT_EQUAL_STRING("https://host/questcam/firmware-1.6.bin",
                            manifest.url);
   TEST_ASSERT_EQUAL_STRING(
       "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
       manifest.sha256);
-  TEST_ASSERT_TRUE(questcam::isNewerBuild(manifest.build, 10400));
-  TEST_ASSERT_FALSE(questcam::isNewerBuild(manifest.build, 10500));
+  TEST_ASSERT_TRUE(questcam::isNewerBuild(manifest.build, 10500));
+  TEST_ASSERT_FALSE(questcam::isNewerBuild(manifest.build, 10600));
 }
 
 static void test_parse_manifest_rejects_bad() {

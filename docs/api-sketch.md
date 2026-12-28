@@ -14,8 +14,8 @@ mode.
 ```json
 {
   "device_id": "qc-3C8427",
-  "fw": "1.4",
-  "fw_build": 10400,
+  "fw": "1.5",
+  "fw_build": 10500,
   "hostname": "questcam",
   "mode": "online",
   "ssid": "HomeBase",
@@ -166,10 +166,10 @@ Optional self-hosted OTA. Empty `url` disables checks. See [ota.md](ota.md).
 {
   "url": "https://updates.example.com/questcam",
   "state": "available",
-  "current_version": "1.4",
-  "current_build": 10400,
+  "current_version": "1.5",
+  "current_build": 10500,
   "last_error": "",
-  "pending": {"version": "1.5", "build": 10500, "size": 1234567}
+  "pending": {"version": "1.6", "build": 10600, "size": 1234567}
 }
 ```
 
